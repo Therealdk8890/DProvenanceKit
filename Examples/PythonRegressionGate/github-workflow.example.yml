@@ -3,6 +3,10 @@
 # One-time setup, committed to your repo:
 #   python agent.py && dpk record     # writes .dprovenance/baseline.sqlite
 #   git add .dprovenance/baseline.sqlite
+# For the LangChain trial, copy agent.py, langchain_agent.py and
+# requirements-langchain.txt to the repository root, pin the baseline with
+# python langchain_agent.py followed by dpk record, then use the two
+# LangChain commands indicated below in place of the plain-Python commands.
 #
 # On every pull request this re-runs your instrumented agent (or eval script)
 # and fails the check if a CRITICAL step disappeared or changed.
@@ -21,6 +25,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install "dprovenancekit==0.10.0"
-      - run: python agent.py   # replace with the command that runs your agent
+      - run: python -m pip install "dprovenancekit==0.10.0"  # LangChain: python -m pip install -r requirements-langchain.txt
+      - run: python agent.py   # LangChain: python langchain_agent.py
       - run: dpk gate          # compares against .dprovenance/baseline.sqlite
