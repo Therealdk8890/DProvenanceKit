@@ -18,7 +18,7 @@ public enum TraceQueryCompiler {
                 return CompiledSQLQuery(sql: "SELECT run_id FROM runs", bindings: [])
             }
             let compiled = nodes.map { compileNode($0) }
-            let sql = compiled.map { "\($0.sql)" }.joined(separator: "\nINTERSECT\n")
+            let sql = compiled.map { grouped($0) }.joined(separator: "\nINTERSECT\n")
             let bindings = compiled.flatMap { $0.bindings }
             return CompiledSQLQuery(sql: sql, bindings: bindings)
 
@@ -27,7 +27,7 @@ public enum TraceQueryCompiler {
                 return CompiledSQLQuery(sql: "SELECT run_id FROM runs", bindings: [])
             }
             let compiled = nodes.map { compileNode($0) }
-            let sql = compiled.map { "\($0.sql)" }.joined(separator: "\nUNION\n")
+            let sql = compiled.map { grouped($0) }.joined(separator: "\nUNION\n")
             let bindings = compiled.flatMap { $0.bindings }
             return CompiledSQLQuery(sql: sql, bindings: bindings)
 
@@ -41,7 +41,7 @@ public enum TraceQueryCompiler {
             }
             let compiled = compileNode(node)
             return CompiledSQLQuery(
-                sql: "SELECT run_id FROM runs EXCEPT\n\(compiled.sql)",
+                sql: "SELECT run_id FROM runs EXCEPT\n\(grouped(compiled))",
                 bindings: compiled.bindings
             )
 
@@ -148,5 +148,14 @@ public enum TraceQueryCompiler {
             // `TraceQueryNode.evaluate` after hydrating each candidate.
             return CompiledSQLQuery(sql: "SELECT run_id FROM runs", bindings: [])
         }
+    }
+
+    /// SQLite evaluates compound SELECT operators left to right. Each AST child must
+    /// remain a separate subquery: flattening `A UNION (B INTERSECT C)` changes it to
+    /// `(A UNION B) INTERSECT C`, and flattening `NOT missing(A)` can erase all matches.
+    /// A SELECT wrapper is required because SQLite does not accept a bare parenthesized
+    /// SELECT as an operand of UNION / INTERSECT / EXCEPT.
+    private static func grouped(_ query: CompiledSQLQuery) -> String {
+        "SELECT run_id FROM (\n\(query.sql)\n)"
     }
 }
