@@ -90,6 +90,49 @@ final class QueryParityTests: XCTestCase {
 
     // MARK: - Broad guard against future drift
 
+    /// All eight truth assignments exercise compound queries across multiple runs.
+    /// Every run has a marker so the all-false case is persisted by both stores.
+    func testNestedBooleanQueriesPreserveGrouping() async throws {
+        let memStore = InMemoryTraceStore<TestEvent>()
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let sqlStore = try SQLiteTraceStore<TestEvent>(fileURL: url)
+        let stores: [any TraceStore<TestEvent>] = [memStore, sqlStore]
+
+        for mask in 0..<8 {
+            for store in stores {
+                await DProvenanceKit<TestEvent>.run(contextID: "mask\(mask)", store: store) {
+                    DProvenanceKit<TestEvent>.record(.stepCompleted(0))
+                    if mask & 1 != 0 { DProvenanceKit<TestEvent>.record(.processStarted) }
+                    if mask & 2 != 0 { DProvenanceKit<TestEvent>.record(.errorDetected) }
+                    if mask & 4 != 0 { DProvenanceKit<TestEvent>.record(.processFinished) }
+                }
+            }
+        }
+
+        let a = TraceQueryDSL<TestEvent>().requiring(step: "processStarted")
+        let b = TraceQueryDSL<TestEvent>().requiring(step: "errorDetected")
+        let both = a.requiring(step: "errorDetected")
+        let queries: [(name: String, query: TraceQueryDSL<TestEvent>, masks: [Int])] = [
+            ("A OR (B AND C)", a.or(b.requiring(step: "processFinished")), [1, 3, 5, 6, 7]),
+            ("NOT (A AND B)", TraceQueryDSL<TestEvent>().excluding(both), [0, 1, 2, 4, 5, 6]),
+            ("NOT missing A", TraceQueryDSL<TestEvent>().excluding(.init().missing(step: "processStarted")), [1, 3, 5, 7]),
+            ("A OR missing B", a.or(.init().missing(step: "errorDetected")), [0, 1, 3, 4, 5, 7]),
+            ("A AND NOT (B OR C)", a.excluding(b.or(.init().requiring(step: "processFinished"))), [1]),
+            ("NOT NOT (A AND B)", TraceQueryDSL<TestEvent>().excluding(.init().excluding(both)), [3, 7]),
+            ("(A OR B) AND C", a.or(b).requiring(step: "processFinished"), [5, 6, 7]),
+        ]
+
+        for (name, query, masks) in queries {
+            let expected = masks.map { "mask\($0)" }
+            let memory = try await memStore.queryRuns(query).map(\.contextID).sorted()
+            let sqlite = try await sqlStore.queryRuns(query).map(\.contextID).sorted()
+            XCTAssertEqual(memory, expected, "Unexpected in-memory result for \(name)")
+            XCTAssertEqual(sqlite, expected, "SQL grouping changed the meaning of \(name)")
+        }
+    }
+
     /// Every operator, over one shared scenario, must agree across both backends.
     /// Extend `queries` whenever a new operator or edge case is added.
     func testOperatorParityMatrix() async throws {
