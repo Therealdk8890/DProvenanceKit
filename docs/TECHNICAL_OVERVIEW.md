@@ -142,11 +142,11 @@ The SDK remains free under Apache 2.0. For a fixed-scope review of one AI workfl
 
 ### For Open-Source Users
 
-Add the published 0.10.0 Swift package:
+Add the published 0.11.0 Swift package:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Therealdk8890/DProvenanceKit", from: "0.10.0")
+    .package(url: "https://github.com/Therealdk8890/DProvenanceKit", from: "0.11.0")
 ]
 ```
 
@@ -259,10 +259,7 @@ Every release: baseline vs. candidate. A clear record of whether the instrumente
 
 ## Status
 
-**Public beta — [0.10.0](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.10.0)
-is the latest published Swift release. The coordinated Python 0.10.0 package is also
-published on PyPI.** APIs may continue to evolve before 1.0. See the
-[publication record](RELEASE_0.10.0.md) for scope and validation.
+**Public beta.** Swift and Python 0.11.0 are published. APIs may evolve before 1.0. [Release scope and distribution evidence](RELEASE_0.11.0.md)
 
 ---
 
