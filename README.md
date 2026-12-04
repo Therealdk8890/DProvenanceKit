@@ -6,9 +6,9 @@
 [![PyPI](https://img.shields.io/pypi/v/dprovenancekit?label=PyPI)](https://pypi.org/project/dprovenancekit/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-**Catch AI agent regressions in CI: fail the pull request when your agent skips a step, even when the answer still looks right.**
+**Catch a required agent check disappearing before it ships.**
 
-DProvenanceKit records the steps your agent takes, compares each run with a known-good baseline, and exits non-zero when a step you marked critical disappears or changes. It is local-first and Apache-2.0, with Swift and Python SDKs, and it runs beside LangSmith, Langfuse, and OpenTelemetry rather than replacing them.
+An account agent returns `approved` in both runs. The first run checks the account status. The second assumes it is active. DProvenanceKit compares the instrumented steps against the accepted baseline and fails CI when the required check disappears. Keep your traces for debugging and your evals for judging the answer. A passing gate certifies neither answer quality nor capture of every action.
 
 ## Try it in 60 seconds
 
@@ -19,7 +19,7 @@ python -m pip install dprovenancekit
 dpk demo
 ```
 
-The demo records a good run and a run that dropped its `verify` step, then shows the gate reporting `REGRESSION` with the removed steps. (`dpk` here is the Python package's command. On Apple platforms, the Swift equivalent is `swift run FoundationModelsRegressionDemo --gate`, below.)
+The demo exits successfully when it confirms that the gate caught the missing `verify` step. To see the gate itself exit 1, try the [LangChain account-check trial](Examples/PythonRegressionGate/#try-it-with-langchain). It runs locally with a synthetic account and includes a GitHub Actions workflow you can adapt.
 
 ## Gate your own agent in an afternoon
 
@@ -48,6 +48,27 @@ The Python SDK includes adapters for LangChain/LangGraph, the OpenAI Agents SDK,
 | LangSmith, Langfuse | What happened in this run, and how good was the output? | Inspecting and evaluating traces, while DPK blocks path regressions in CI |
 | OpenTelemetry | How do I collect and ship telemetry vendor-neutrally? | Transport; DPK can ingest OTel GenAI traces (Python) and export OTLP spans (Swift) |
 | DProvenanceKit | Did the instrumented decision path regress against its baseline? | A local regression gate and signed, offline-verifiable records |
+
+### Start from existing traces
+
+With Python 0.10.0, export one accepted run and one candidate for the same input as OpenTelemetry GenAI traces (OTLP/HTTP JSON). Use a distinct trace ID for each run. To try the commands first, copy the [two work-order trace files](Examples/PythonRegressionGate/otlp/) into an empty directory and run them there.
+
+```bash
+dpk ingest good.json --db good.sqlite --no-payloads
+dpk record --db good.sqlite
+dpk ingest candidate.json --db candidate.sqlite --no-payloads
+dpk gate --candidate-db candidate.sqlite
+```
+
+Inspect which tool spans your exporter captured before choosing a baseline. The importer selects recognized GenAI spans by default. For a Swift app, you can capture an existing Foundation Models session transcript and export recorded runs to a collector or Langfuse. [Transcript capture](docs/foundation-models.md#capture-mode-1-post-hoc-ingestion) · [OTLP export and backend support](docs/otel-bridge.md)
+
+### Evidence you can reproduce
+
+| Run | What changed | What the comparison can tell you |
+|---|---|---|
+| [LangChain trial](Examples/PythonRegressionGate/#try-it-with-langchain) | The candidate assumes the account is active. Both runs return `approved`. | The gate names the missing `verify_account_status` events. An incorrect decision made along the same recorded path requires an output test. |
+| [AssetOpsBench work-order replay](Examples/PythonRegressionGate/#replay-a-published-tool-sequence) | A published tutorial run looked up a work order before finishing. Our replay deliberately drops the lookup. | The default Python gate exits 1 for the removed tool events. These spans carry tool names only, so the comparison cannot tell which work order was read. |
+| [CaseClarity drafting fixture](docs/PROOF_OF_WORK.md#reproduce) | In a modeled fallback, a letter still passes the placeholder check while a template takes over drafting. | The Swift diff shows AI prose replaced by template prose. A change in extracted fact count within the same recorded bucket stays invisible to the structural diff. |
 
 ## Swift on Apple platforms: try it in five minutes
 
@@ -150,11 +171,14 @@ and [configuration contract](ConformanceHarness/CONFIGURATION_AUTHORIZATION_v1.m
 
 Swift and Python use a **shared DProvenanceKit product release version**. Matching version numbers identify a coordinated product release, not identical feature sets or interchangeable package artifacts. Use the capability matrix below and each SDK’s API documentation to determine what is available in that language. See the [cross-language release policy](docs/RELEASE_POLICY.md).
 
-| Capability | Swift | Python |
+| Capability | Swift 0.11.0 | Python 0.10.0 |
 |---|---|---|
 | Record, query, and diff instrumented paths | Yes | Yes |
 | Golden-baseline CI regression gate | Yes | Yes |
 | Apple Foundation Models adapter | Yes | — |
+| LangChain/LangGraph, OpenAI Agents SDK, LlamaIndex, CrewAI | — | Framework adapters |
+| Bring existing traces | Foundation Models transcript capture | Import OTLP/HTTP JSON with `dpk ingest` |
+| Swift OTLP export bridge | OTLP/HTTP JSON to Langfuse or a collector | — |
 | Secure Enclave-backed signing keys | Yes, on supported Apple hardware | — |
 | Software-key trace attestation | Yes | MVP |
 | Proof packs | Yes | Not yet |
@@ -184,17 +208,13 @@ We're looking for Swift teams building privacy-sensitive on-device AI features �
 
 **We will help with an initial integration at no charge.** In return, we'd like candid engineering feedback and, only with your permission, a short public case study describing what worked and what did not. No endorsement or public listing is required.
 
-- [Open an integration discussion](https://github.com/Therealdk8890/DProvenanceKit/issues)
+- [Request hands-on help with one workflow](https://github.com/Therealdk8890/DProvenanceKit/issues/new?template=integration_request.yml). Name the check, your SDK version, and a synthetic input that exercises it. After the trial, tell us what the gate caught, what it missed, and whether the verdict helped you decide to ship.
 - [Read the documentation](https://dprovenance.dev)
 - [Decision-Path Assurance Pilot](https://dprovenance.dev/pilot/) — optional professional services; the SDK remains Apache-2.0
 
 ## Status and license
 
-**Public beta — latest published Swift release: [0.10.0](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.10.0).** The coordinated Python SDK release [0.10.0](https://github.com/Therealdk8890/DProvenanceKitPython/releases/tag/v0.10.0) is also published on [PyPI](https://pypi.org/project/dprovenancekit/0.10.0/); its [Trusted Publishing workflow](https://github.com/Therealdk8890/DProvenanceKitPython/actions/runs/43797953686) succeeded. Matching versions identify a coordinated product release, not feature parity or interchangeable packages. APIs may continue to evolve before 1.0.
-
-Both 0.10.0 publication paths are verified. The opt-in and experimental capabilities
-in the matrix above retain their documented limits; see the
-[publication record](docs/RELEASE_0.10.0.md).
+**Public beta — latest published Swift release: [0.11.0](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.11.0).** Python 0.11.0 is available on [PyPI](https://pypi.org/project/dprovenancekit/0.11.0/). The capability matrix describes the features supported by each SDK. APIs may evolve before 1.0. [Publication record](docs/RELEASE_0.11.0.md)
 
 Apache License 2.0. Free for commercial use.
 

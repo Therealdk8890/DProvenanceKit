@@ -6,14 +6,14 @@ body:
     id: usecase
     attributes:
       label: What are you building?
-      description: The agent or AI feature, and which steps must never silently disappear.
+      description: Name one workflow and a required check. Use a synthetic or redacted example suitable for a public issue.
     validations:
       required: true
   - type: input
     id: stack
     attributes:
-      label: Framework, model, or CI system
-      placeholder: "Foundation Models, LangGraph, OpenAI Agents SDK, GitLab CI..."
+      label: SDK version, framework, and tracing or CI system
+      placeholder: "Swift 0.11.0, Foundation Models, OTLP collector, GitHub Actions"
   - type: textarea
     id: proposal
     attributes:

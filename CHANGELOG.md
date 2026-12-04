@@ -6,6 +6,16 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A local LangChain trial and GitHub Actions check demonstrate a missing account
+  verification step. A pair of OpenTelemetry fixtures shows how to compare
+  existing traces with the Python CLI.
+
+### Fixed
+
+- SQLite preserves nested Boolean grouping when combining trace queries.
+
 ## [0.11.0] - 2026-11-22
 
 ### Fixed
