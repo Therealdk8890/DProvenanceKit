@@ -214,11 +214,7 @@ We're looking for Swift teams building privacy-sensitive on-device AI features �
 
 ## Status and license
 
-**Public beta — latest published Swift release: [0.10.0](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.10.0).** The coordinated Python SDK release [0.10.0](https://github.com/Therealdk8890/DProvenanceKitPython/releases/tag/v0.10.0) is also published on [PyPI](https://pypi.org/project/dprovenancekit/0.10.0/); its [Trusted Publishing workflow](https://github.com/Therealdk8890/DProvenanceKitPython/actions/runs/43797953686) succeeded. Matching versions identify a coordinated product release, not feature parity or interchangeable packages. APIs may continue to evolve before 1.0.
-
-Both 0.10.0 publication paths are verified. The opt-in and experimental capabilities
-in the matrix above retain their documented limits; see the
-[publication record](docs/RELEASE_0.10.0.md).
+**Public beta — latest published Swift release: [0.11.0](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.11.0).** Python 0.11.0 is available on [PyPI](https://pypi.org/project/dprovenancekit/0.11.0/). The capability matrix describes the features supported by each SDK. APIs may evolve before 1.0. [Publication record](docs/RELEASE_0.11.0.md)
 
 Apache License 2.0. Free for commercial use.
 
