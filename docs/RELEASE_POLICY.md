@@ -33,9 +33,6 @@ The [Python Trusted Publishing workflow](https://github.com/Therealdk8890/DProve
 succeeded, a fresh PyPI install passed both offline demos, and both tags resolve to
 the validated merge commits. See [the publication record](RELEASE_0.10.0.md).
 
-## 0.11.0 status: prepared
+## 0.11.0 publication
 
-The next coordinated target is **0.11.0**. Swift uses tag `0.11.0`; Python uses `v0.11.0`.
-Both remain unpublished candidates, and 0.10.0 is still the latest published release.
-See [the release checklist](RELEASE_0.11.0.md). Publishing either SDK alone does not
-complete the coordinated release.
+Swift 0.11.0 was published on November 22, 2026. Python v0.11.0 was published on November 25, 2026. The release record links both source tags, the Python publishing workflow and the distribution artifacts. [Publication record](RELEASE_0.11.0.md)
