@@ -1,0 +1,2 @@
+# Keep scripts, fixtures, and release checks portable across Windows and Unix.
+* text=auto eol=lf
