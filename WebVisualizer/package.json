@@ -10,7 +10,7 @@
     "test:smoke": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "vite": "^8.0.12"
+    "@playwright/test": "^1.65.2",
+    "vite": "^8.4.1"
   }
 }
