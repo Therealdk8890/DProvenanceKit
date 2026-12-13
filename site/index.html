@@ -3,14 +3,34 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DProvenanceKit — Catch a missing agent check in CI</title>
+<title>AI agent regression testing for Python and Swift | DProvenanceKit</title>
 <meta name="description" content="Compare a recorded agent run with a known-good baseline. See CI fail when an account check disappears, even though both runs return approved. Try it locally with Python or Swift." />
 <meta name="theme-color" content="#0a0c10" />
+
+<link rel="canonical" href="https://dprovenance.dev/" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "DProvenanceKit",
+  "url": "https://dprovenance.dev/",
+  "description": "Regression testing for AI agents. Compare instrumented runs and fail CI when a required step disappears.",
+  "programmingLanguage": [
+    "Swift",
+    "Python"
+  ],
+  "codeRepository": [
+    "https://github.com/Therealdk8890/DProvenanceKit",
+    "https://github.com/Therealdk8890/DProvenanceKitPython"
+  ],
+  "license": "https://www.apache.org/licenses/LICENSE-2.0"
+}
+</script>
 
 <!-- Open Graph / social -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="DProvenanceKit" />
-<meta property="og:title" content="DProvenanceKit — Catch a missing agent check in CI" />
+<meta property="og:title" content="AI agent regression testing for Python and Swift | DProvenanceKit" />
 <meta property="og:description" content="Both runs return approved. Only one checks the account status. Run the local regression gate and see the missing step." />
 <meta property="og:url" content="https://dprovenance.dev/" />
 <meta property="og:image" content="https://dprovenance.dev/og-image.png" />
@@ -19,7 +39,7 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="DProvenanceKit: trace your AI's reasoning, catch the silent regressions. A structural trace diff shows demandProseGenerated.ai replaced by demandProseGenerated.template." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="DProvenanceKit — Catch a missing agent check in CI" />
+<meta name="twitter:title" content="AI agent regression testing for Python and Swift | DProvenanceKit" />
 <meta name="twitter:description" content="Both runs return approved. Only one checks the account status. Run the local regression gate and see the missing step." />
 <meta name="twitter:image" content="https://dprovenance.dev/og-image.png" />
 <meta name="twitter:image:alt" content="DProvenanceKit: trace your AI's reasoning, catch the silent regressions." />
@@ -303,11 +323,12 @@
 <!-- ================= HERO ================= -->
 <section class="hero">
   <div class="wrap">
-    <h1>Catch a required agent check <span class="grad">disappearing</span> before it ships.</h1>
+    <h1>Catch AI agents that <span class="grad">skip a required check</span> before you ship.</h1>
     <p class="lede">
       Both runs return <code>approved</code>. Only one checks the account status.
       DProvenanceKit compares the recorded steps with a baseline and fails CI when the check disappears.
-      Keep using your traces to debug the run and your evals to judge the answer.
+      Try the <a href="https://github.com/Therealdk8890/DProvenanceKitPython">Python SDK</a>
+      or the <a href="https://github.com/Therealdk8890/dpk-starter">Swift starter</a>.
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/Therealdk8890/DProvenanceKit/tree/main/Examples/PythonRegressionGate#try-it-with-langchain">Run the LangChain trial</a>
@@ -380,6 +401,11 @@
 <section>
   <div class="wrap">
     <h2>Use traces you already collect</h2>
+    <p class="lead">Start with your framework’s tracing integration for
+      <a href="/openai-agents/">OpenAI Agents SDK</a>,
+      <a href="/langchain/">LangChain and LangGraph</a>,
+      <a href="/crewai/">CrewAI</a> or <a href="/llama-index/">LlamaIndex</a>.
+      Then <a href="/guides/ci-gate-for-llm-agents/">add a regression check to CI</a>.</p>
     <div class="vs">
       <div class="side">
         <div class="h">OpenTelemetry</div>
