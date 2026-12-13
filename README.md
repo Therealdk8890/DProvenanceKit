@@ -12,7 +12,12 @@ An account agent returns `approved` in both runs. The first run checks the accou
 
 ## Try it in 60 seconds
 
-Any OS with Python 3. No model, API key, or network service.
+**Building a Swift app?** [Add the Swift package](#add-dpk-to-a-swift-package)
+or run the [scripted Swift starter](https://github.com/Therealdk8890/dpk-starter)
+to inspect a fallback and verify a signed proof without a live model.
+
+**Want to see a gate fail first?** Use the companion Python CLI with Python
+3.9+. Once installed, the demo runs offline without a model or API key.
 
 ```bash
 python -m pip install dprovenancekit
@@ -51,7 +56,7 @@ The Python SDK includes adapters for LangChain/LangGraph, the OpenAI Agents SDK,
 
 ### Start from existing traces
 
-With Python 0.10.0, export one accepted run and one candidate for the same input as OpenTelemetry GenAI traces (OTLP/HTTP JSON). Use a distinct trace ID for each run. To try the commands first, copy the [two work-order trace files](Examples/PythonRegressionGate/otlp/) into an empty directory and run them there.
+With the DProvenanceKit Python SDK 0.10.0 or later, export one accepted run and one candidate for the same input as OpenTelemetry GenAI traces (OTLP/HTTP JSON). Use a distinct trace ID for each run. To try the commands first, copy the [two work-order trace files](Examples/PythonRegressionGate/otlp/) into an empty directory and run them there.
 
 ```bash
 dpk ingest good.json --db good.sqlite --no-payloads
