@@ -8,9 +8,17 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- The [interactive approval demo](site/demo/index.html) compares tool calls
+  with recorded decisions across seven scripted cases and two gate policies.
+
 - A local LangChain trial and GitHub Actions check demonstrate a missing account
   verification step. A pair of OpenTelemetry fixtures shows how to compare
   existing traces with the Python CLI.
+
+### Changed
+
+- The homepage shows how a recorded denial changes an approval test, with
+  separate local quickstarts for Python and Swift.
 
 ### Fixed
 
