@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Offline proof verifier | DProvenanceKit</title>
+<meta name="description" content="Check signed DProvenanceKit traces and v2 proof packs locally with Web Crypto. Compare a signer fingerprint without uploading any evidence.">
+<link rel="canonical" href="https://dprovenance.dev/verify/">
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b0d13; --surface:#131620; --edge:#303543; --muted:#aeb6c8; --ink:#f2f4fa;
+  --accent:#baadff; --mint:#6ce4bf; --amber:#ffce82; --red:#ff959a;
+  --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+}
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:radial-gradient(ellipse at 74% 0%,#1c1934,transparent 52%),var(--bg); min-height:100vh; font:15px/1.55 system-ui,sans-serif }
+.wrap { width:min(1080px,91%); margin:auto }
+header { border-bottom:1px solid #ffffff1a; background:#0c0e15a6 }
+header .wrap, .brand, .line, .privacy, .actions, .target, .flag { display:flex; align-items:center; gap:10px }
+header .wrap { min-height:70px; justify-content:space-between }
+.brand { font-size:17px; font-weight:720; letter-spacing:-.5px; color:var(--ink) }
+.privacy { font-size:13px; color:var(--mint) }
+svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.brand svg { width:31px; height:31px; stroke:white }
+h1,h2,h3,p,dl,dd { margin:0 }
+h1,h2,h3 { line-height:1.16; letter-spacing:-.04em }
+h1 { font-size:clamp(34px,4.9vw,54px); margin-bottom:12px }
+h1 span { color:var(--accent) }
+h2 { font-size:21px; letter-spacing:-.025em }
+h3 { font-size:18px; letter-spacing:-.02em }
+p,dt { color:var(--muted) }
+.intro { margin:clamp(35px,6vh,68px) 0 30px }
+.intro p { font-size:clamp(15px,1.6vw,18px); max-width:72ch }
+.grid { display:grid; grid-template-columns:.95fr 1.05fr; gap:20px; align-items:start }
+section { border:1px solid var(--edge); border-radius:17px; background:var(--surface); padding:clamp(17px,2.4vw,28px); min-width:0 }
+button, input { font:inherit; color:inherit }
+button, a { cursor:pointer }
+a { color:var(--accent); text-underline-offset:4px }
+button { border:1px solid #414656; border-radius:9px; padding:10px 15px; font-weight:600; font-size:14px; background:#1d212e }
+button:hover { background:#262b39 }
+:focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+button:disabled { cursor:default; opacity:.55 }
+[hidden] { display:none !important }
+.target { flex-direction:column; width:100%; margin:20px 0 14px; padding:22px 12px; border:1px dashed #737191; background:#191b29; gap:5px }
+.target svg { width:27px; height:27px; color:var(--accent); margin-bottom:6px }
+.target small { font-weight:400; color:var(--muted); font-size:13px }
+.target.drag { border-color:var(--accent); background:#2a254a }
+#filename,dd { overflow-wrap:anywhere; word-break:break-word }
+.actions { flex-wrap:wrap; gap:10px 18px }
+.link { color:var(--accent); padding:4px 0; border:none; background:none; font-weight:550 }
+.link:hover { text-decoration:underline; background:none }
+#alter { color:var(--amber) }
+label { display:block; font-weight:600; font-size:14px; margin:25px 0 8px }
+label span { font-weight:400; color:var(--muted) }
+input { background:#0d1018; width:100%; border:1px solid #3b414f; border-radius:8px; padding:13px 12px; font:14px var(--mono) }
+input::placeholder { color:#9ba4b8 }
+.help { font-size:13px; margin-top:8px }
+.primary { background:#654ddb; color:white; border-color:#917ef4; width:100%; margin-top:20px; padding:12px }
+.primary:hover { background:#745ce4 }
+.line { justify-content:space-between; flex-wrap:wrap }
+.flag { margin:21px 0; background:#191d29; border:1px solid var(--edge); border-radius:12px; padding:18px; gap:14px; align-items:flex-start }
+.flag svg { width:23px; height:23px; margin-top:1px }
+.flag p { font-size:14px; margin-top:7px }
+.flag[data-tone="pass"] { color:var(--mint); background:#102824; border-color:#24554a }
+.flag[data-tone="caution"] { color:var(--amber); background:#29231b; border-color:#594730 }
+.flag[data-tone="error"] { color:var(--red); background:#301c25; border-color:#65313e }
+#summary { font-size:14px; color:var(--muted) }
+ol { list-style:none; padding:0; margin:0 }
+li { display:flex; gap:12px; padding:15px 0; border-top:1px solid var(--edge); align-items:baseline }
+li span { font:13px var(--mono); color:var(--accent) }
+dt { font:12px var(--mono); letter-spacing:.06em; text-transform:uppercase; margin:14px 0 4px }
+dd { font:14px/1.5 var(--mono) }
+dd.hash { max-width:32ch; user-select:all }
+#sample-tag { font:12px var(--mono); border:1px solid #615b91; color:var(--accent); border-radius:5px; padding:3px 7px }
+#report { margin-top:18px }
+details { margin:23px 0; padding:18px 0; border-block:1px solid var(--edge) }
+summary { font-weight:600; cursor:pointer }
+details p { margin-top:12px; max-width:94ch }
+footer { font-size:13px; color:var(--muted); padding-bottom:36px }
+@media(max-width:800px){
+  .grid { grid-template-columns:minmax(0,1fr); gap:16px }
+  .wrap { max-width:600px }
+  header .wrap { min-height:60px }
+  .brand { font-size:15px; gap:7px }
+  .privacy { font-size:12px; gap:6px }
+  .intro { margin:30px 0 21px }
+  .target { padding:15px 8px; margin:16px 0 10px }
+  label { margin-top:18px }
+  input { font-size:16px }
+}
+@media(max-width:365px){ .privacy svg { display:none } .privacy { font-size:11px } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#735ff0" stroke="none"/><path d="M9 22V10h4.6c3.7 0 6 2.3 6 6s-2.3 6-6 6H9Z"/><circle cx="22.5" cy="10" r="1.6" fill="white"/><path d="M22.5 12v8"/></svg>DProvenanceKit</div>
+  <div class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Runs locally</div>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Verify a <span>signed trace.</span></h1>
+    <p>Check the signature and any attached artifacts in your browser. Your file stays on this device. No SDK or account required.</p>
+  </div>
+  <div class="grid">
+    <section aria-labelledby="input-title">
+      <div class="line"><h2 id="input-title">Evidence</h2><button class="link" id="clear">Clear</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button class="target" id="choose">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v4h16v-4M12 16V3m-5 5 5-5 5 5"/></svg>
+        <span id="filename">Choose or drop a JSON file</span>
+        <small>Trace attestation v1 or proof pack v2 · 8 MiB max</small>
+      </button>
+      <div class="actions">
+        <button class="link" id="sample">Try a signed sample</button>
+        <button class="link" id="alter" hidden>Change one byte</button>
+      </div>
+      <label for="pin">Trusted key ID <span>· optional</span></label>
+      <input id="pin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="64 lowercase hex characters" aria-describedby="pin-help">
+      <p class="help" id="pin-help">Get the signer’s key ID through a separate trusted channel. Leave blank to check integrity alone.</p>
+      <button class="primary" id="run" disabled>Verify locally</button>
+      <noscript><p>Enable JavaScript or use the Node.js verifier offline.</p></noscript>
+    </section>
+    <section id="result" aria-labelledby="result-title">
+      <div class="line"><h2 id="result-title">Verification result</h2><span id="sample-tag" hidden>Sample</span></div>
+      <div id="status" class="flag" role="status" aria-atomic="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6q0 6-9 10-9-4-9-10V6Z"/><path id="symbol" d="M12 8v5m0 3h.01"/></svg>
+        <div><h3 id="verdict">Ready to verify</h3><p id="detail">Select a file or try the signed sample. You can change one byte in the sample to see what fails.</p></div>
+      </div>
+      <ol id="checks">
+        <li><span>01</span>Rebuild the trace digest from recorded events and lineage.</li>
+        <li><span>02</span>Verify the P-256 signature and compare the key ID if supplied.</li>
+        <li><span>03</span>For a proof pack, check each artifact’s bytes and its signed role.</li>
+      </ol>
+      <p id="summary"></p>
+      <dl id="facts"></dl>
+      <button id="report" hidden>Save verification result</button>
+    </section>
+  </div>
+  <details>
+    <summary>What does a valid signature establish?</summary>
+    <p>The recorded trace matches the signing key. Anyone can supply their own key, so use a separately trusted fingerprint to identify the signer. The check cannot establish accuracy, complete capture, trusted time or compliance.</p>
+    <p>For each supplied artifact, the verifier checks its SHA-256 digest and role together in a signed event. The media type and the completeness of the artifact list are outside that guarantee. Check expected roles against your own records.</p>
+    <p>Legacy v1 packs and external timestamps are unsupported. A saved result contains identifiers, hashes and artifact roles. It is an unsigned summary. Share the original evidence for independent verification only after reviewing it for sensitive data.</p>
+  </details>
+</main>
+<footer class="wrap line">
+  <span>DPK-BINARY-V1 · SHA-256 · ECDSA P-256</span>
+  <a id="source" href="dpk-verify.js" download>Download Node.js verifier</a>
+</footer>
+<script id="fixture" type="application/json">
+{
+  "artifacts" : [
+    {
+      "content" : "{\"claims\":[{\"id\":\"c1\",\"verdict\":\"supported\"},{\"id\":\"c2\",\"verdict\":\"refuted\"}]}",
+      "encoding" : "utf8",
+      "mediaType" : "application/json",
+      "role" : "claim-proof-report",
+      "sha256" : "dee3305ee6e5bdba63a73521aaa9ca1cbc5842ad0e69e7db1fe4204b92e06ac0"
+    }
+  ],
+  "attestation" : {
+    "attestation" : {
+      "algorithm" : "P256-SHA256",
+      "canonicalization" : "DPK-BINARY-V1",
+      "contextID" : "proof-pack-case-1",
+      "edgeCount" : 0,
+      "eventCount" : 3,
+      "issuedAtUnixMicroseconds" : 1700000200000000,
+      "keyID" : "4269889431e3131966fcaf6a457141943ed2c35b5b917ae62cb339546f523551",
+      "publicKeyBase64" : "BFFcPW6545a5BNP+yn9U/c0MwemXvzddylFa0KbDtANfRTa+OlDzGPv5pUdZAqIhUCvvDVfgjFOyzApW8X2fk1Q=",
+      "runID" : "30000000-0000-0000-0000-000000000001",
+      "signatureBase64" : "MEUCIQDisy2BFxtX+zG7EUNV1p7+36O1YhqDovUcglFV09G3pQIgMxvP+luU6Ss91Dyya2iloIRG+QmNavW6PfgnKe1q0oA=",
+      "traceDigest" : "865c0a60d2eed24b63dac6a5450eb38010a433475a3f9884d97fd5f4cfc11f59",
+      "version" : 1
+    },
+    "trace" : {
+      "contextID" : "proof-pack-case-1",
+      "edges" : [
+
+      ],
+      "events" : [
+        {
+          "contextID" : "proof-pack-case-1",
+          "engineName" : "OnDeviceAgent",
+          "id" : "40000000-0000-0000-0000-000000000001",
+          "payloadJSON" : "{\"artifacts\":[],\"priority\":2,\"typeIdentifier\":\"policy-check\"}",
+          "priority" : 2,
+          "runID" : "30000000-0000-0000-0000-000000000001",
+          "schemaVersion" : 1,
+          "sequence" : 0,
+          "spanID" : "report",
+          "timestampUnixMicroseconds" : 1700000000500000,
+          "typeIdentifier" : "policy-check"
+        },
+        {
+          "contextID" : "proof-pack-case-1",
+          "engineName" : "OnDeviceAgent",
+          "id" : "40000000-0000-0000-0000-000000000002",
+          "payloadJSON" : "{\"artifacts\":[{\"role\":\"claim-proof-report\",\"sha256\":\"dee3305ee6e5bdba63a73521aaa9ca1cbc5842ad0e69e7db1fe4204b92e06ac0\"}],\"priority\":3,\"typeIdentifier\":\"artifact-emitted\"}",
+          "priority" : 3,
+          "runID" : "30000000-0000-0000-0000-000000000001",
+          "schemaVersion" : 1,
+          "sequence" : 1,
+          "spanID" : "report",
+          "timestampUnixMicroseconds" : 1700000000750000,
+          "typeIdentifier" : "artifact-emitted"
+        },
+        {
+          "contextID" : "proof-pack-case-1",
+          "engineName" : "OnDeviceAgent",
+          "id" : "40000000-0000-0000-0000-000000000003",
+          "payloadJSON" : "{\"artifacts\":[],\"priority\":3,\"typeIdentifier\":\"final-decision\"}",
+          "priority" : 3,
+          "runID" : "30000000-0000-0000-0000-000000000001",
+          "schemaVersion" : 1,
+          "sequence" : 2,
+          "spanID" : "report",
+          "timestampUnixMicroseconds" : 1700000001000000,
+          "typeIdentifier" : "final-decision"
+        }
+      ],
+      "runID" : "30000000-0000-0000-0000-000000000001"
+    }
+  },
+  "proofPackVersion" : 2
+}
+</script>
+<script src="dpk-verify.js"></script>
+<script>
+'use strict'
+const byId = id => document.getElementById(id)
+const file = byId('file'), pin = byId('pin'), run = byId('run')
+const sample = new TextEncoder().encode(byId('fixture').textContent)
+let input = null, report = null, generation = 0, example = false
+
+function display(title, detail, tone = 'idle') {
+  byId('verdict').textContent = title
+  byId('detail').textContent = detail
+  byId('status').dataset.tone = tone
+  byId('symbol').setAttribute('d', tone === 'pass' ? 'm8 12 3 3 5-6' :
+    tone === 'error' ? 'm9 9 6 6m0-6-6 6' : 'M12 8v5m0 3h.01')
+}
+
+function resetResult() {
+  generation++
+  report = null
+  byId('report').hidden = true
+  byId('checks').hidden = false
+  byId('facts').replaceChildren()
+  byId('summary').textContent = ''
+  run.disabled = !input
+  display('Ready to verify', input ? 'Verify again to check the current file and key ID.' :
+    'Select a file or try the signed sample. You can change one byte in the sample to see what fails.')
+}
+
+function select(value, name, isSample = false) {
+  input = value
+  example = isSample
+  byId('filename').textContent = name
+  byId('sample-tag').hidden = !isSample
+  byId('alter').hidden = !isSample
+  file.value = ''
+  resetResult()
+}
+
+function fact(label, value, hash = false) {
+  const dt = document.createElement('dt'), dd = document.createElement('dd')
+  dt.textContent = label
+  if (hash) dd.className = 'hash'
+  dd.textContent = value
+  byId('facts').append(dt, dd)
+}
+
+async function verify() {
+  resetResult()
+  const current = generation
+  run.disabled = true
+  display('Checking evidence…', 'Rebuilding the trace and verifying the signature locally.')
+  try {
+    const bytes = example ? input : new Uint8Array(await input.arrayBuffer())
+    if (generation !== current) return
+    const result = await DPKVerifier.verify(bytes, { trustedKey: pin.value || null })
+    if (generation !== current) return
+    report = { valid: true, sample: example, ...result }
+    const pinned = result.trust === 'pinned-key'
+    const pack = result.kind === 'proof-pack'
+    byId('checks').hidden = true
+    display(pinned ? 'Trusted key matched' : 'Signature valid · signer unconfirmed',
+      (pack ? 'The trace and all supplied artifacts passed.' : 'The signed trace passed. No artifacts were checked.') +
+      (pinned ? ' The signature matches the supplied key ID.' : ' No trusted key ID was supplied.'), pinned ? 'pass' : 'caution')
+    const count = (n, unit) => n + ' ' + unit + (n === 1 ? '' : 's')
+    byId('summary').textContent = [pack ? 'Proof pack v2' : 'Trace attestation v1',
+      count(result.eventCount, 'event'), count(result.edgeCount, 'edge'),
+      count(result.artifacts.length, 'artifact')].join(' · ')
+    fact('Signer key ID', result.keyID, true)
+    fact('Trace SHA-256', result.traceDigest, true)
+    for (const artifact of result.artifacts.slice(0, 5)) {
+      fact('Signed role · event ' + (artifact.eventIndex + 1), artifact.role.slice(0, 160) + (artifact.role.length > 160 ? '…' : ''))
+    }
+    if (result.artifacts.length > 5) fact('Additional artifacts', 'Save the result for the full list.')
+    byId('report').hidden = false
+  } catch (error) {
+    if (current !== generation) return
+    display('Verification failed', DPKVerifier.reason(error), 'error')
+  } finally {
+    if (current === generation) {
+      run.disabled = !input
+      if (byId('status').getBoundingClientRect().bottom > window.innerHeight) {
+        byId('result').scrollIntoView({ block: 'nearest' })
+      }
+    }
+  }
+}
+
+function loadFile(selected) {
+  if (!selected) return
+  if (selected.size > DPKVerifier.maxBytes) {
+    select(null, 'Choose another JSON file')
+    display('File too large', 'Choose a file of 8 MiB or less.', 'error')
+    return
+  }
+  select(selected, selected.name)
+  verify()
+}
+
+byId('choose').onclick = () => file.click()
+file.onchange = () => loadFile(file.files[0])
+byId('choose').ondragover = e => { e.preventDefault(); e.currentTarget.classList.add('drag') }
+byId('choose').ondragleave = e => e.currentTarget.classList.remove('drag')
+byId('choose').ondrop = e => {
+  e.preventDefault()
+  e.currentTarget.classList.remove('drag')
+  loadFile(e.dataTransfer.files[0])
+}
+byId('sample').onclick = () => {
+  select(sample, 'Signed sample · proof-pack-v2.json', true)
+  verify()
+}
+byId('alter').onclick = () => {
+  const text = new TextDecoder().decode(sample)
+  const changed = new TextEncoder().encode(text.replace('supported', 'Supported'))
+  select(changed, 'Modified sample · one byte changed', true)
+  byId('alter').hidden = true
+  verify()
+}
+byId('clear').onclick = () => {
+  pin.value = ''
+  select(null, 'Choose or drop a JSON file')
+}
+pin.oninput = resetResult
+run.onclick = verify
+byId('report').onclick = () => {
+  if (!report) return
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'}))
+  link.download = 'dpk-verification-result.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+</script>
+</body>
+</html>

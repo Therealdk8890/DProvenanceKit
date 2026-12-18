@@ -1,5 +1,7 @@
 # Trace Attestation
 
+For a separate Web Crypto implementation, see the [standalone verifier](INDEPENDENT_VERIFIER.md).
+
 DProvenanceKit can turn a completed reasoning trace into a signed, self-contained artifact that
 can be verified offline. No hosted service, network request, or third-party package is required.
 

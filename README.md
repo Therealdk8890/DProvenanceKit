@@ -44,7 +44,7 @@ The Python SDK includes adapters for LangChain/LangGraph, the OpenAI Agents SDK,
 
 - **Agents fail quietly.** After a model, prompt, or tool change, an agent can skip a lookup or a check and still produce a fluent answer. Output tests and LLM-judged evals can stay green.
 - **Logs show what happened; a gate decides whether it ships.** DProvenanceKit turns "the path changed" into a pass or fail in CI.
-- **Evidence you can verify offline.** Runs can be signed (CryptoKit P-256 in Swift; software keys in Python) and checked without sending traces anywhere.
+- **Evidence you can verify offline.** Runs can be signed (CryptoKit P-256 in Swift; software keys in Python) and checked without sending traces anywhere. A reviewer can use the [standalone browser or Node.js verifier](docs/INDEPENDENT_VERIFIER.md) without installing either SDK.
 
 ## How it fits with LangSmith, Langfuse, and OpenTelemetry
 
