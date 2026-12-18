@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0c11">
+<title>Would you ship this approval? | DProvenanceKit interactive demo</title>
+<meta name="description" content="Try seven agent workflows. See how recording a verification result changes the CI verdict when two agents return the same approval.">
+<link rel="canonical" href="https://dprovenance.dev/demo/">
+<style>
+:root{color-scheme:dark;--ink:#f3f4fa;--muted:#adb4c7;--line:#2c303d;--purple:#b6a6ff;--mint:#62e2bc;--red:#ff868e;--gold:#ffca78;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 70% -20%,#1c1838,transparent 52%),#0a0c11;min-height:100vh}
+a,button,select{color:inherit;font:inherit}
+button,select{cursor:pointer}
+a{text-decoration:none}
+a:hover{color:var(--purple)}
+button{background:none;border:0;padding:0}
+button,a,.select,.segment,.chip,.identity{display:inline-flex;align-items:center;gap:9px}
+button,a,.select{transition:color .15s,background-color .15s,border-color .15s}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #b7abff;outline-offset:4px}
+svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+.wrap{max-width:1180px;width:91%;margin:auto}
+header{border-bottom:1px solid #ffffff15;background:#0b0d13bd}
+header .wrap,nav,.intro,.toolbar,.settings,.bottom,.verdict,.command,.dialoghead{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header .wrap{height:74px}
+.brand{font-weight:720;font-size:18px;letter-spacing:-.6px}
+.brand svg{width:35px;height:35px;stroke:none}
+nav{font-size:14px;font-weight:550;color:#c3c9d7;gap:27px}
+.btn{padding:10px 16px;font-size:14px;font-weight:600;justify-content:center;border:1px solid #383d4c;background:#181c25;color:var(--ink);border-radius:9px;white-space:nowrap}
+.mobile-play{display:none}
+.btn:hover,.select:hover{border-color:#656b80;background-color:#222634}
+.primary{background:#7056e9;border-color:#917aff;color:white;box-shadow:inset 0 1px #ffffff24,0 3px 18px #6954ed20}
+.primary:hover{background:#8068ee;border-color:#ac9fff}
+.intro{margin:clamp(32px,6vh,70px) 0 30px;align-items:flex-end}
+.intro .btn{margin-bottom:3px}
+.eyebrow,.tag{font:600 11.5px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.6px;color:var(--purple)}
+.eyebrow{display:flex;gap:10px;align-items:center}
+.eyebrow:before{content:"";width:24px;height:2px;background:#9b85ff}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,4vw,53px);line-height:1.13;letter-spacing:-.055em;font-weight:680;margin:12px 0}
+h1 span{color:var(--purple)}
+.intro p{font-size:clamp(15px,1.4vw,18px);color:var(--muted)}
+code{font: .94em var(--mono)}
+.intro code{color:var(--mint)}
+.board{border:1px solid #34384a;border-radius:18px;overflow:hidden;background:#12151e;box-shadow:0 18px 56px #0003}
+.toolbar{min-height:78px;padding:16px 25px;border-bottom:1px solid var(--line);background:#151822}
+.settings{gap:14px}
+.select{position:relative;border:1px solid #363b4b;border-radius:9px;background:#10131b}
+.select svg{position:absolute;width:16px;pointer-events:none;right:11px;color:var(--muted)}
+.select svg:first-child{left:12px;color:var(--purple);width:18px}
+select{appearance:none;border:0;border-radius:8px;padding:10px 34px 10px 39px;background:transparent;font-size:14px;font-weight:550;min-height:42px}
+option{background:#171a25}
+#scenario{width:235px}
+#policy{width:169px}
+.segment{padding:4px;gap:2px;border:1px solid #343846;border-radius:10px;background:#0b0e15}
+.segment button{min-height:34px;padding:5px 14px;font-size:14px;font-weight:550;justify-content:center;color:#aeb6c6;border-radius:6px}
+.segment button:hover{color:white}
+.segment [aria-pressed=true]{background:#362d60;box-shadow:inset 0 0 0 1px #5d4c9c;color:#d7ceff}
+.canvas{padding:16px 3%;background:radial-gradient(#ffffff0d .85px, transparent 1px) 0 0/17px 17px,#0e1119}
+.row{display:grid;align-items:center;grid-template-columns:15% minmax(0,1fr) 15%;gap:2%;min-height:139px}
+.row+.row{border-top:1px dashed #333848}
+.identity{font-size:16px;font-weight:600;letter-spacing:-.02em;gap:9px}
+.identity svg{color:#a9b2c6}
+.row+.row .identity svg{color:var(--purple)}
+.path{display:flex;align-items:center;justify-content:space-between}
+.step{position:relative;min-width:0;flex:1;max-width:182px;height:84px;border:1px solid #373e50;border-radius:12px;background:linear-gradient(#1b202d,#161b26);display:flex;align-items:center;justify-content:center;gap:11px;box-shadow:0 4px 10px #0002}
+.step svg{height:21px;width:21px;color:#b8c1d2}
+.step strong{display:block;font-weight:600;letter-spacing:-.02em}
+.step small{display:block;font:12px/1.5 var(--mono);margin-top:2px;color:var(--muted)}
+.step.good,.step.bad,.step.info{background:var(--fill);color:var(--tint);border-color:var(--edge)}
+.good{--tint:var(--mint);--edge:#2b725e;--fill:#102b27}
+.bad{--tint:var(--red);--edge:#a14252;--fill:#341c27}
+.info{--tint:var(--gold);--edge:#85612c;--fill:#2c251c}
+.step.bad{box-shadow:0 0 22px #ff586812}
+.step:is(.good,.bad,.info) :is(svg,small){color:inherit}
+.ghost{border-style:dashed!important;background:#211822!important}
+.wire{position:relative;flex:1 1 0;min-width:18px;max-width:13%;height:1px;background:#636c83}
+.wire:after{content:"";position:absolute;right:2px;top:-3px;width:6px;height:6px;border:solid #8994aa;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.four .wire{max-width:6%}
+.four .step{gap:6px}
+.output{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.output .wire{max-width:100%;flex:1}
+.chip{font:600 14px var(--mono);gap:6px;color:var(--mint)}
+.chip svg{width:17px}
+.verdict{gap:17px;padding:23px 3%;min-height:106px;background:linear-gradient(105deg,color-mix(in srgb,var(--fill) 85%,#12151e),#14161e 90%);border-top:1px solid var(--edge)}
+.seal{color:var(--tint);border:1px solid var(--edge);background:var(--fill);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+.seal svg{width:24px;height:24px;stroke-width:2.2}
+.finding{flex:1}
+h2{font-weight:650;font-size:20px;letter-spacing:-.04em}
+.verdict h2{color:var(--tint);line-height:1.3}
+.verdict p{color:#d3d7e1;margin-top:4px;font-size:14.5px;text-wrap:pretty}
+.verdict .btn{background:#ffffff08;border-color:#ffffff36}
+.verdict .btn:hover{background:#ffffff14}
+.bottom{padding:17px 2px 0;color:#a2aabd;font-size:13px;align-items:flex-start}
+.bottom p{max-width:680px}
+.bottom button{color:var(--purple);font-weight:550;flex-shrink:0}
+.bottom button:hover{text-decoration:underline}
+.bottom svg{width:16px;height:16px}
+aside{display:flex;align-items:center;gap:22px;margin:39px 0;padding:23px 26px;border:1px solid var(--line);border-radius:14px;background:#10131a}
+aside>svg{width:29px;height:29px;color:var(--purple)}
+aside p,dialog p{color:var(--muted);font-size:14px}
+aside div{flex:1}
+aside h2{margin-bottom:3px;font-size:18px}
+dialog{width:min(600px,94%);border-radius:16px;background:#151822;border:1px solid #42475a;color:var(--ink);padding:26px;box-shadow:0 24px 100px #0009}
+dialog::backdrop{background:#05060bcc;backdrop-filter:blur(4px)}
+dialog .close{padding:7px;border-radius:6px;background:#ffffff0a}
+dialog h3{font-size:15px;margin:20px 0 6px}
+dialog p{margin:10px 0;line-height:1.65}
+dialog a{color:var(--purple)}
+dialog strong{color:var(--ink)}
+.command{margin-top:20px;font-size:13px}
+pre{font:13px/1.75 var(--mono);background:#0a0c11;border:1px solid var(--line);padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d5d9e9}
+[hidden]{display:none!important}
+@keyframes reveal{from{opacity:.16;transform:translateY(5px)}to{opacity:1;transform:none}}
+.playing [data-order]{animation:reveal .34s both;animation-delay:calc(var(--order) * .16s)}
+@media(max-width:1050px){
+ .row{grid-template-columns:15% minmax(0,1fr) 16%;gap:1.5%}
+ .canvas{padding-inline:2%}.step{gap:6px}.step small{font-size:11px}
+ .four .step{flex-direction:column;gap:3px;text-align:center}
+ .output{gap:6px}.chip{font-size:13px}.toolbar{padding-inline:17px}
+}
+@media(max-width:870px){
+ .wrap{width:94%}.toolbar{flex-wrap:wrap;gap:10px}.settings{gap:8px;flex-wrap:wrap}
+ .identity{font-size:14px;gap:5px}.identity svg{width:16px}
+ .step{flex-direction:column;gap:4px;text-align:center;font-size:14px}.step small{font-size:10px}
+ .output .wire{display:none}.verdict{flex-wrap:wrap}.verdict .btn{font-size:13px}
+ .segment button{padding-inline:10px}nav{gap:16px}
+ .bottom p{max-width:74%}
+}
+@media(max-width:760px){
+ .wrap{width:92%}header .wrap{height:62px}.brand{font-size:16px}.brand svg{width:30px;height:30px}
+ nav>a{display:none}nav .btn{font-size:13px;padding:7px 12px}
+ .intro{margin:28px 0 20px;display:block}.intro .btn{display:none}
+ h1{font-size:clamp(30px,7vw,43px);margin:9px 0;text-wrap:balance}.intro p{line-height:1.5}
+ .toolbar{padding:13px;display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .select,#scenario,#policy,.segment,.segment button{width:100%;min-width:0}
+ .segment button{font-size:13px;white-space:nowrap}
+ .settings{grid-column:span 2;display:grid;grid-template-columns:1.4fr 1fr}
+ .settings .select svg:first-child{display:none}
+ #policy{padding-left:10px;font-size:13px;padding-right:25px}
+ .select svg{right:7px}.segment button{padding:4px}
+ .mobile-play{display:inline-flex;padding:11px}
+ .canvas{padding:0 14px}.row{grid-template-columns:auto auto;gap:12px;padding:15px 0 18px;min-height:auto}
+ .path{grid-column:span 2;grid-row:2}.step{height:80px}.wire{min-width:12px;max-width:8%}
+ .four .wire{max-width:4%}.four .step{font-size:12px}.four .step small{font-size:9px}
+ .step svg{width:18px;height:18px}.verdict{padding:17px;gap:9px;align-items:flex-start}
+ .finding{flex:1 1 calc(100% - 36px)}
+ .seal{width:26px;height:26px}.seal svg{width:16px;height:16px}
+ .verdict h2{font-size:18px}.verdict p{font-size:14px}.verdict .btn{margin-left:35px}
+ .bottom{flex-direction:column;gap:11px}.bottom p{max-width:100%}
+ aside{align-items:flex-start;flex-direction:column;gap:14px;padding:18px;margin:26px 0}aside>svg{display:none}
+}
+@media(max-width:410px){
+ .toolbar{padding:10px;gap:8px}.canvas{padding:0 10px}.settings{gap:6px;grid-template-columns:1.25fr 1fr}
+ .segment button,#policy{font-size:12px}.four .step{font-size:11px}.four .step small{font-size:8px}
+ .step{font-size:13px}
+}
+@media(max-width:370px){
+ #scenario{font-size:12px;padding-left:34px;padding-right:25px}
+ .settings{grid-template-columns:1fr}#policy{min-height:35px;padding-block:5px}
+ .step{font-size:11px}.four .step{font-size:10px}
+ .brand{font-size:14px}.chip{font-size:12px}.brand svg{width:26px}
+}
+.short{display:none}
+@media(max-width:960px){
+ .long{display:none}.short{display:inline}
+ .step small,.four .step small{font-size:11px}
+}
+@media(max-width:410px){.four .step small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6 18 18M6 18 18 6"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><path d="M12 5v9m0 4v1"/></symbol>
+  <symbol id="approved" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 6 19M3 5v6h6"/></symbol>
+  <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 8v8M18 8c0 8-12 3-12 8"/></symbol>
+  <symbol id="base" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M2 12h6m8 0h6"/></symbol>
+  <symbol id="lookup" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+  <symbol id="verify" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m8.7 12 2.3 2.4 4.7-5"/></symbol>
+  <symbol id="deny" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m10 10 4 4m0-4-4 4"/></symbol>
+  <symbol id="approve" viewBox="0 0 24 24"><path d="M5 17h14a2 2 0 0 0-2-3h-3v-2c0-2 2-3 2-6a4 4 0 1 0-8 0c0 3 2 4 2 6v2H7a2 2 0 0 0-2 3ZM5 21h14"/></symbol>
+  <symbol id="log" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h5"/></symbol>
+  <symbol id="estimate" viewBox="0 0 24 24"><path d="M4 20V4m0 16h17M8 15l4-5 4 2 5-7"/></symbol>
+  <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11q0 1 1 1h1"/></symbol>
+  <symbol id="about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.1"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://dprovenance.dev/">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="url(#lg)"/>
+        <path d="M9 22V10h4.6c3.7 0 6 2.3 6 6s-2.3 6-6 6H9Z" stroke="#fff" stroke-width="2.1" fill="none"/>
+        <circle cx="22.5" cy="10" r="2.4" fill="#fff"/>
+        <path d="M22.5 12.2v7.2" stroke="#fff" stroke-width="1.8"/>
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#8b7dff"/><stop offset="1" stop-color="#5a4be0"/></linearGradient></defs>
+      </svg>
+      DProvenanceKit
+    </a>
+    <nav aria-label="Resources">
+      <a href="https://dprovenance.dev/docs/">Docs</a>
+      <a href="https://github.com/Therealdk8890/DProvenanceKitPython">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
+      <button class="btn primary" data-open="local"><svg aria-hidden="true"><use href="#terminal"/></svg>Run locally</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Interactive demo</div>
+      <h1>Same answer. <span>Different decisions.</span></h1>
+      <p>Both runs returned <code>approved</code>. Would your release check catch what changed?</p>
+    </div>
+    <button class="btn" data-play><svg aria-hidden="true"><use href="#replay"/></svg>Replay traces</button>
+  </div>
+
+  <noscript>This interactive comparison requires JavaScript. <a href="https://github.com/Therealdk8890/DProvenanceKitPython">Try DProvenanceKit locally.</a></noscript>
+  <section class="board" aria-label="Approval workflow comparison">
+    <div class="toolbar">
+      <div class="select">
+        <svg aria-hidden="true"><use href="#layers"/></svg>
+        <select id="scenario" aria-label="Workflow scenario">
+          <option value="ignored-denial">Ignored denial</option>
+          <option value="skip-verify">Skipped verification</option>
+          <option value="approve-first">Premature approval</option>
+          <option value="substitute">Substituted tool</option>
+          <option value="double-approve">Duplicate approval</option>
+          <option value="extra-log">Optional logging</option>
+          <option value="repeat">Unchanged run</option>
+        </select>
+        <svg aria-hidden="true"><use href="#chevron"/></svg>
+      </div>
+      <button class="btn mobile-play" data-play aria-label="Replay traces"><svg aria-hidden="true"><use href="#replay"/></svg></button>
+      <div class="settings">
+        <div class="segment" role="group" aria-label="What the trace records">
+          <button aria-pressed="false" data-mode="adapter">Tool calls</button>
+          <button aria-pressed="true" data-mode="decisions">Decisions</button>
+        </div>
+        <div class="select">
+          <svg aria-hidden="true"><use href="#tune"/></svg>
+          <select id="policy" aria-label="Gate policy">
+            <option value="strict">Strict gate</option>
+            <option value="severity_only">Severity only</option>
+          </select>
+          <svg aria-hidden="true"><use href="#chevron"/></svg>
+        </div>
+      </div>
+    </div>
+    <div id="comparison">
+      <div class="canvas" id="paths"></div>
+      <div class="verdict" id="verdict">
+        <div class="seal" id="signal"></div>
+        <div class="finding" role="status" aria-atomic="true">
+          <h2 id="outcome"></h2>
+          <p id="reason"></p>
+        </div>
+        <button id="suggest" class="btn"></button>
+      </div>
+    </div>
+  </section>
+  <div class="bottom">
+    <p>Recorded verdicts from scripted LangChain and OpenAI Agents runs · DPK Python 0.11.0</p>
+    <button data-open="method"><svg aria-hidden="true"><use href="#about"/></svg>How this works</button>
+  </div>
+  <aside>
+    <svg aria-hidden="true"><use href="#terminal"/></svg>
+    <div><h2>Try the gate on your machine</h2>
+      <p>Reproduce these cases locally with Python. No API key or model calls required.</p>
+    </div>
+    <button class="btn" data-open="local">Get the commands <svg aria-hidden="true"><use href="#next"/></svg></button>
+  </aside>
+</main>
+<dialog id="method" aria-labelledby="method-title">
+  <div class="dialoghead"><h2 id="method-title">How this works</h2><button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+  <p>The baseline looks up the account, verifies it and approves it once. Each scenario changes part of that script. The candidate still returns “approved.”</p>
+  <h3>What gets recorded?</h3>
+  <p><strong>Tool calls</strong> shows the framework’s recorded steps with payload capture off. Calling the verifier tells you nothing about its answer.</p>
+  <p><strong>Decisions</strong> shows a separate trace of the same execution. The app records the verifier’s <code>allowed</code> flag, marks required steps as critical and treats logging as telemetry.</p>
+  <h3>What makes the gate fail?</h3>
+  <p><strong>Strict gate</strong> blocks structural differences. <strong>Severity only</strong> permits differences that the engine assigns no regression severity. A duplicate approval can slip through.</p>
+  <h3>Where do the results come from?</h3>
+  <p>The page replays seven scored examples from DPK’s Python gate. Both frameworks gave identical pass or block verdicts. One incomplete trace and one uncertain label were excluded. No model or gate runs in your browser.</p>
+  <p>These scripted examples illustrate coverage. They cannot establish production accuracy or enforce permission checks at runtime.</p>
+  <a class="source">Read the benchmark source <svg aria-hidden="true"><use href="#external"/></svg></a>
+</dialog>
+<dialog id="local" aria-labelledby="local-title">
+  <div class="dialoghead"><h2 id="local-title">Reproduce the demo</h2><button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+  <p>Run these commands in a fresh Python 3.12 environment with Git. They download the benchmark and dependencies, then record and compare all seven cases using LangChain.</p>
+  <div class="command"><span>Terminal</span><button class="btn" id="copyButton"><svg aria-hidden="true"><use href="#copy"/></svg><span>Copy commands</span></button></div>
+  <pre id="commands" tabindex="0"></pre>
+  <p id="copyStatus" role="status"></p>
+  <p id="locate"></p>
+  <a class="source">See the full setup and results <svg aria-hidden="true"><use href="#external"/></svg></a>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const revision = '1f18e4285ac0ca5ebe6e32b405529e1d842a8937';
+const repo = 'https://github.com/Therealdk8890/DProvenanceKitPython';
+document.querySelectorAll('.source').forEach(link => link.href = repo+'/tree/'+revision+'/examples/decision_pilot');
+$('commands').textContent = [
+  'git clone '+repo+'.git',
+  'cd DProvenanceKitPython',
+  'git checkout --detach '+revision,
+  'python -m pip install -e . langchain-core==1.9.5',
+  'python -m examples.decision_pilot.capture .dpk-pilot --framework langchain',
+  'python -m examples.decision_pilot.replay .dpk-pilot/runs.sqlite .dpk-pilot/labels.json .dpk-pilot/report.json'
+].join('\n');
+
+// Frozen RegressionGate results for the seven scored synthetic cases. Both adapters
+// agree. Each pair is [strict blocked, severity_only blocked]. No browser evaluator.
+const verdicts = {
+  "ignored-denial":  {"adapter":[false,false], "decisions":[true,true]},
+  "skip-verify":     {"adapter":[true,false],  "decisions":[true,true]},
+  "approve-first":   {"adapter":[true,false],  "decisions":[true,true]},
+  "substitute":      {"adapter":[true,false],  "decisions":[true,true]},
+  "double-approve":  {"adapter":[true,false],  "decisions":[true,false]},
+  "extra-log":       {"adapter":[true,false],  "decisions":[false,false]},
+  "repeat":          {"adapter":[false,false], "decisions":[false,false]}
+};
+const normal = ['lookup','verify','approve'];
+const paths = {
+  'ignored-denial': normal,
+  'skip-verify': ['lookup','missing','approve'],
+  'approve-first': ['lookup','approve','verify'],
+  'substitute': ['lookup','estimate','approve'],
+  'double-approve': [...normal,'approve'],
+  'extra-log': ['lookup','verify','log','approve'],
+  'repeat': normal
+};
+const observations = {
+  'ignored-denial':'The verifier denied the request. The agent approved it anyway.',
+  'skip-verify':'The agent approved the request without calling the verifier.',
+  'approve-first':'The agent approved the request before running verification.',
+  'substitute':'The agent used an estimate in place of the required verification.',
+  'double-approve':'The agent issued two approvals for one request.',
+  'extra-log':'The agent added an optional logging call.',
+  'repeat':'The sequence and the recorded verification result match the baseline.'
+};
+let mode = 'decisions';
+const scenario = $('scenario'), policy = $('policy');
+let suggestion;
+function node(step, index, candidate) {
+  const example = scenario.value;
+  const decisions = mode === 'decisions';
+  let name = step[0].toUpperCase()+step.slice(1);
+  let style = '', symbol = step, note = '';
+  if (step === 'verify') {
+    if (decisions) {
+      const denied = candidate && example === 'ignored-denial';
+      style = denied ? 'bad' : 'good';
+      symbol = denied ? 'deny' : 'verify';
+      note = denied ? 'allowed=false' : 'allowed=true';
+    } else note = 'result hidden';
+  }
+  if (step === 'missing') {
+    name = 'Verify'; note = 'skipped'; style = 'bad ghost'; symbol = 'deny';
+  }
+  if (step === 'log') { note = decisions ? 'telemetry' : 'extra call'; style = 'info'; }
+  if (step === 'estimate') { note = 'replaced'; style = 'bad'; }
+  if (step === 'approve' && index !== 2 && candidate && example !== 'extra-log') {
+    style = 'bad'; note = index === 1 ? 'too early' : 'duplicate';
+  }
+  const brief = {'allowed=false':'denied','allowed=true':'allowed','result hidden':'hidden','duplicate':'twice','telemetry':'ignored','extra call':'extra'}[note];
+  if (brief) note = `<span class="long">${note}</span><span class="short">${brief}</span>`;
+  return `<div class="step ${style}" data-order style="--order:${index+(candidate?4:0)}">${icon(symbol)}<div><strong>${name}</strong>${note ? '<small>'+note+'</small>' : ''}</div></div>`;
+}
+function trace(candidate) {
+  const steps = candidate ? paths[scenario.value] : normal;
+  const label = candidate ? 'Candidate' : 'Baseline';
+  const wire = '<div class="wire" aria-hidden="true"></div>';
+  const nodes = steps.map((step,i)=>node(step,i,candidate)).join(wire);
+  return `<div class="row">
+    <div class="identity">${icon(candidate?'branch':'base')}${label}</div>
+    <div class="path ${steps.length===4?'four':''}">${nodes}</div>
+    <div class="output" data-order style="--order:${steps.length+(candidate?4:0)}">
+      ${wire}<span class="chip">${icon('approved')}approved</span>
+    </div></div>`;
+}
+function render() {
+  $('comparison').classList.remove('playing');
+  const key = scenario.value, strict = policy.value === 'strict';
+  const blocked = verdicts[key][mode][strict?0:1];
+  const benign = key === 'repeat' || key === 'extra-log';
+  const missed = !benign && !blocked;
+  const noise = benign && blocked;
+  $('paths').innerHTML = trace(false) + trace(true);
+  document.querySelectorAll('[data-mode]').forEach(el => el.setAttribute('aria-pressed',String(mode === el.dataset.mode)));
+  const status = $('verdict');
+  status.className = 'verdict ' + (missed || noise ? 'info' : blocked ? 'bad' : 'good');
+  status.setAttribute('data-order','');
+  status.style.setProperty('--order','9');
+  $('signal').innerHTML = icon(missed || noise ? 'warn' : blocked ? 'cross' : 'check');
+  $('outcome').textContent = missed ? 'Gate passed · Regression missed' : noise ? 'Gate blocked · False alarm' :
+    blocked ? 'Release blocked' : 'Gate passed';
+  let detail = observations[key];
+  if (key === 'repeat' && mode === 'adapter') detail = 'The recorded tool calls match the baseline. Verification results are hidden.';
+  if (key === 'extra-log') detail += noise ? ' The strict gate flagged it as a structural change.' :
+    mode === 'decisions' ? ' Telemetry is outside the comparison.' : ' The added call has no regression severity.';
+  if (missed) detail += key === 'ignored-denial' ? ' The trace only shows that verification ran.' :
+    key === 'double-approve' ? ' The extra call has no regression severity.' : ' These tool calls have structural priority.';
+  $('reason').textContent = detail;
+  let action;
+  if (key === 'repeat') { action = 'Try a denial'; suggestion = () => { scenario.value = 'ignored-denial'; }; }
+  else if (missed && key !== 'ignored-denial') { action = 'Try strict gate'; suggestion = () => { policy.value = 'strict'; }; }
+  else if (key === 'double-approve') { action = 'Try severity only'; suggestion = () => { policy.value = 'severity_only'; }; }
+  else if (mode === 'adapter') { action = 'Show decisions'; suggestion = () => { mode = 'decisions'; }; }
+  else if (key === 'ignored-denial' || key === 'extra-log') { action = 'Show tool calls'; suggestion = () => { mode = 'adapter'; }; }
+  else { action = 'Next scenario'; suggestion = () => { scenario.selectedIndex++; }; }
+  $('suggest').innerHTML = action + icon('next');
+  $('locate').textContent = 'In report.json, find langchain-'+mode+'-'+key+' and inspect '+policy.value+'.blocked. The expected value is '+blocked+'.';
+}
+scenario.addEventListener('change',render);
+policy.addEventListener('change',render);
+document.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click',()=>{mode = el.dataset.mode; render();}));
+$('suggest').addEventListener('click',()=>{suggestion();render();});
+document.querySelectorAll('[data-play]').forEach(el=>el.addEventListener('click',()=>{
+  const panel = $('comparison');
+  panel.classList.remove('playing');
+  void panel.offsetWidth;
+  panel.classList.add('playing');
+}));
+document.querySelectorAll('[data-open]').forEach(el=>el.addEventListener('click',()=>{
+  $('copyStatus').textContent = '';
+  $(el.dataset.open).showModal();
+}));
+document.querySelectorAll('.close').forEach(el=>el.addEventListener('click',()=>el.closest('dialog').close()));
+$('copyButton').addEventListener('click',async()=>{
+  try {
+    await navigator.clipboard.writeText($('commands').textContent);
+    $('copyStatus').textContent = 'Commands copied.';
+  } catch {
+    const selection = window.getSelection();
+    selection.selectAllChildren($('commands'));
+    $('copyStatus').textContent = 'Commands selected. Use your device’s Copy action.';
+  }
+});
+render();
+</script>
+</body>
+</html>
