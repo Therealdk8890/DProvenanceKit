@@ -1,0 +1,66 @@
+{
+  "attestation": {
+    "algorithm": "P256-SHA256",
+    "canonicalization": "DPK-BINARY-V1",
+    "contextID": "offline/試験",
+    "edgeCount": 3,
+    "eventCount": 2,
+    "issuedAtUnixMicroseconds": 1700000001000000,
+    "keyID": "66f9ed7c930934665cb97a8db6b8c98b957d98024c2d1711d9b454a0e0a2e7e3",
+    "publicKeyBase64": "BApQcBs9YTRVzA0Y7O5SduCXLFtHVnlj5uNjfU4bnblWp2lYCJcgeFj+YOllu6vpt7FSIMtNpitK6vMTbiE4dFk=",
+    "runID": "00000000-0000-0000-0000-000000000001",
+    "signatureBase64": "MEUCIE2YUAuRzEzJ/nSlNB0/O9hWJlu8hX7Senw8uM0VCL33AiEApmuk4P3EZ+CUCxLFWqDcdfOLhuXduGQaKuUOLarnN0w=",
+    "traceDigest": "9f6f815b64ebc7aa83b86f4c836b6fc624e22488a4ce06be2a5b256e7aa3ce0b",
+    "version": 1
+  },
+  "trace": {
+    "contextID": "offline/試験",
+    "edges": [
+      {
+        "sourceID": "00000000-0000-0000-0000-000000000004",
+        "targetID": "00000000-0000-0000-0000-000000000005",
+        "type": "derivedFrom"
+      },
+      {
+        "sourceID": "00000000-0000-0000-0000-000000000003",
+        "targetID": "00000000-0000-0000-0000-000000000002",
+        "type": "influencedBy"
+      },
+      {
+        "sourceID": "00000000-0000-0000-0000-000000000002",
+        "targetID": "00000000-0000-0000-0000-000000000004",
+        "type": "derivedFrom"
+      }
+    ],
+    "events": [
+      {
+        "contextID": "offline/試験",
+        "engineName": "Test",
+        "id": "00000000-0000-0000-0000-000000000002",
+        "payloadJSON": "{\"value\": 1.250, \"city\": \"Zürich\"}",
+        "priority": 3,
+        "runID": "00000000-0000-0000-0000-000000000001",
+        "schemaVersion": 1,
+        "sequence": 9007199254740993,
+        "spanID": "α",
+        "timestampUnixMicroseconds": 1700000000000000,
+        "typeIdentifier": "decision"
+      },
+      {
+        "contextID": "offline/試験",
+        "engineName": "Test",
+        "id": "00000000-0000-0000-0000-000000000003",
+        "parentSpanID": "",
+        "payloadJSON": "{\"allowed\":true}",
+        "priority": 3,
+        "runID": "00000000-0000-0000-0000-000000000001",
+        "schemaVersion": 1,
+        "sequence": 18446744073709551615,
+        "spanID": "α",
+        "timestampUnixMicroseconds": 1700000000000000,
+        "typeIdentifier": "decision"
+      }
+    ],
+    "runID": "00000000-0000-0000-0000-000000000001"
+  }
+}

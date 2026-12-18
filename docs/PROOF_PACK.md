@@ -1,5 +1,7 @@
 # Proof Packs
 
+Reviewing a v2 pack without an SDK? Use the [standalone verifier](INDEPENDENT_VERIFIER.md) in a browser or with Node.js.
+
 A **proof pack** is a single, self-contained JSON document that carries a signed trace
 attestation **plus the artifact bytes the trace vouches for** — a report, a generated
 document, a dataset extract — so a reviewer can verify the whole bundle offline with one

@@ -8,6 +8,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- An [offline verifier](docs/INDEPENDENT_VERIFIER.md) checks signed trace attestations
+  and role-bound v2 proof packs in a browser or with Node.js, without either SDK.
+
 - The [interactive approval demo](site/demo/index.html) compares tool calls
   with recorded decisions across seven scripted cases and two gate policies.
 
