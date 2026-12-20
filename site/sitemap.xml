@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://dprovenance.dev/</loc></url>
   <url><loc>https://dprovenance.dev/demo/</loc></url>
+  <url><loc>https://dprovenance.dev/demo/gpt-researcher/</loc></url>
   <url><loc>https://dprovenance.dev/verify/</loc></url>
   <url><loc>https://dprovenance.dev/docs/</loc></url>
   <url><loc>https://dprovenance.dev/docs/add-to-an-existing-agent/</loc></url>
