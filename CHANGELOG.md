@@ -8,6 +8,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- The [GPT Researcher demo](https://dprovenance.dev/demo/gpt-researcher/) compares
+  six recorded runs and includes a Python kit to reproduce the difference between
+  a valid BM25 fallback and an injected filter bypass.
+
 - An [offline verifier](docs/INDEPENDENT_VERIFIER.md) checks signed trace attestations
   and role-bound v2 proof packs in a browser or with Node.js, without either SDK.
 

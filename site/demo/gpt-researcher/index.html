@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did GPT Researcher filter the context? · DProvenanceKit</title>
+<meta name="description" content="Compare six recorded runs of GPT Researcher’s context selector. See why BM25 fallback passes and an injected filter bypass fails despite identical answers.">
+<link rel="canonical" href="https://dprovenance.dev/demo/gpt-researcher/">
+<style>
+:root{color-scheme:dark;--fg:#f1f4f9;--dim:#a9b3c4;--line:#2b3342;--pass:#67e3bb;--block:#ff9a91;--purple:#b9abff;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0d14;color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:26px 32px}
+header,footer,.row,.choice,.criteria,.track{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{flex-wrap:wrap;padding-bottom:21px;border-bottom:1px solid var(--line)}
+.download{border:1px solid #645796;background:#272242;font-size:14px;font-weight:600;border-radius:9px;padding:9px 14px;text-decoration:none;color:#e5e0ff}
+.download:hover{background:#392f64}
+.brand{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;font-weight:720;letter-spacing:-.4px}
+.kicker,small,.pill,.tag{font:600 12px/1.4 var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.kicker{color:var(--purple);margin:34px 0 8px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,4.3vw,54px);letter-spacing:-.048em;line-height:1.08}
+.intro{margin:13px 0 28px;color:var(--dim);font-size:17px;max-width:825px}
+.grid{display:grid;grid-template-columns:276px minmax(0,1fr);gap:22px}
+nav{display:flex;flex-direction:column;gap:6px}
+nav small{padding:5px 8px}
+button{cursor:pointer;background:#111621;color:var(--fg);border:1px solid var(--line);font:550 14px/1.4 system-ui,sans-serif;padding:16px 13px;text-align:left;border-radius:10px}
+button:hover{background:#1c2333}
+button[aria-pressed=true]{border-color:#ac99ff;background:#231f3f}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c1b7ff;outline-offset:2px}
+.pill{font-size:11px;letter-spacing:.65px;padding:4px 7px;border-radius:5px}
+.pass{color:var(--pass);background:#12312c}
+.block{color:var(--block);background:#3e2127}
+article{background:#121722;border:1px solid #303849;border-radius:16px;padding:24px 26px;min-width:0}
+h2{font-size:25px;letter-spacing:-.03em;line-height:1.2}
+#reason{font-size:15px;color:#c5cede;margin:11px 0 19px}
+.answer{border-left:3px solid var(--purple);background:#1c2031;padding:14px 16px;border-radius:0 8px 8px 0}
+.answer span{display:block;font-size:19px;letter-spacing:-.3px;font-weight:600;margin-top:4px}
+.answer small{color:#c1b7ff}
+.traces{margin:18px 0}
+.track{justify-content:flex-start;gap:0;margin:9px 0}
+.track>b{width:88px;font:500 13px var(--mono);color:var(--dim)}
+.node{font:600 13px var(--mono);color:#e2e6f4;background:#21293a;padding:8px 5px;flex:1;text-align:center;border-radius:6px;border:1px solid #384155;white-space:nowrap}
+.node.missing{background:#2b1d25;color:var(--block);border:1px dashed #ff9a91}
+.node.omit{border:1px dashed #475268;color:#bdc4d2;background:transparent}
+.node.rank{color:var(--pass);background:#172f2c;border-color:#2e5b50}
+.line{border-top:1px solid #60708a;width:5%}
+.criteria{border-top:1px solid var(--line);padding-top:15px;gap:10px}
+.criteria div{flex:1}
+.criteria strong{display:block;font-size:16px;margin-top:3px}
+.criteria small{font-size:11px}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:14px;color:var(--dim)}
+summary{cursor:pointer;color:var(--purple);font-weight:600}
+code,pre{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+pre{background:#090c13;border-radius:10px;padding:12px}
+.method{margin:22px 0;color:var(--dim);font-size:14px;max-width:970px}
+.method b{color:#e4e8f2}
+a{color:var(--purple);text-underline-offset:3px}
+footer{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding:16px 0;flex-wrap:wrap}
+@media(max-width:880px){.grid{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}nav small{grid-column:1/-1}.kicker{margin-top:25px}.intro{margin-bottom:16px}}
+@media(max-width:580px){main{padding:16px}button{padding:10px;font-size:13px}.choice{align-items:flex-start;flex-direction:column;gap:7px}.download{font-size:12px;padding:7px 9px}.brand{font-size:15px}.intro{font-size:15px}article{padding:16px 12px}.track{flex-wrap:wrap}.track>b{width:100%;margin-bottom:5px}.node{font-size:11px;padding:7px 1px}.line{width:4%}.criteria{align-items:flex-start}.criteria strong{font-size:13px}.criteria small{font-size:10px;letter-spacing:0}.answer span{font-size:16px}h2{font-size:21px}.answer small{font-size:10px}.grid{gap:15px}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 32 30" width="29" height="29" fill="none" stroke="#baadff" stroke-width="2.5"><path d="M6 6v18h18M6 11h8q5 0 5-5h5"/><g fill="#10141e"><circle cx="6" cy="6" r="4"/><circle cx="6" cy="24" r="4"/><circle cx="25" cy="6" r="4"/><circle cx="25" cy="24" r="4"/></g></svg>DProvenanceKit</a><a class="download" href="DPK-GPT-Researcher.zip" download>Download Python kit ↓</a></header>
+<div class="kicker">GPT Researcher &nbsp; / &nbsp; Context selection</div>
+<h1>Same answer. Did filtering run?</h1>
+<p class="intro">When does North Pier reopen? Compare six runs on a fictional pier bulletin and a page of unrelated museum listings. Every answer is identical.</p>
+<div class="grid">
+<nav id="cases" aria-label="Recorded runs"><small>Choose a run</small></nav>
+<article aria-live="polite" aria-atomic="true">
+<div class="row"><h2 id="title"></h2><span id="verdict"></span></div>
+<p id="reason"></p>
+<div class="answer"><small id="same"></small><span id="answer"></span></div>
+<div class="traces" id="tracks"></div>
+<div class="criteria"><div><small>Input chars</small><strong id="size"></strong></div><div><small>Chars sent to writer</small><strong id="context"></strong></div><div><small>Ranker</small><strong id="engine"></strong></div></div>
+<details id="details"><summary>Inspect recorded events</summary><pre id="trace"></pre></details>
+</article>
+</div>
+<p class="method"><b>How this works.</b> GPT Researcher’s selector and BM25 code ran locally. Jev responses were simulated. A small writer extracted the answer from the returned text. We injected the bypass to test the gate. This independent demo makes no claim of a GPT Researcher bug. A missing event can also signal a recording gap.</p>
+<footer><span>Python SDK 0.11.0 · Synthetic inputs · Saved results</span><a href="https://github.com/assafelovic/gpt-researcher/blob/972de01cdb27dd5008f165d54cf813189b2a2d2e/gpt_researcher/context/select.py#L53-L100" target="_blank" rel="noopener noreferrer">Inspect upstream selector ↗</a></footer>
+<noscript>Enable JavaScript to compare the six recorded runs, or download the Python kit and inspect evidence.json.</noscript>
+</main>
+<script id="data" type="application/json">
+{
+  "upstream": "972de01cdb27dd5008f165d54cf813189b2a2d2e",
+  "question": "When does North Pier reopen?",
+  "cases": [
+    {
+      "case": "jev",
+      "label": "Jev reference",
+      "chars": 8000,
+      "requested": "auto",
+      "effective": "auto",
+      "required": true,
+      "mock_requests": 10,
+      "context_chars": 29,
+      "museum_present": false,
+      "answer": "North Pier reopens on 14 May.",
+      "events": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "engine",
+          "fields": {
+            "name": "Jev"
+          },
+          "priority": "TELEMETRY"
+        },
+        {
+          "step": "filter_context",
+          "fields": {},
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "reference": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "engine",
+          "fields": {
+            "name": "Jev"
+          },
+          "priority": "TELEMETRY"
+        },
+        {
+          "step": "filter_context",
+          "fields": {},
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "passed": true,
+      "same_answer": true,
+      "changes": {}
+    },
+    {
+      "case": "fallback",
+      "label": "Jev error → BM25",
+      "chars": 8000,
+      "requested": "auto",
+      "effective": "auto",
+      "required": true,
+      "mock_requests": 10,
+      "context_chars": 29,
+      "museum_present": false,
+      "answer": "North Pier reopens on 14 May.",
+      "events": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "engine",
+          "fields": {
+            "name": "BM25"
+          },
+          "priority": "TELEMETRY"
+        },
+        {
+          "step": "filter_context",
+          "fields": {},
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "reference": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "engine",
+          "fields": {
+            "name": "Jev"
+          },
+          "priority": "TELEMETRY"
+        },
+        {
+          "step": "filter_context",
+          "fields": {},
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "passed": true,
+      "same_answer": true,
+      "changes": {}
+    },
+    {
+      "case": "keyless",
+      "label": "BM25 without a key",
+      "chars": 8000,
+      "requested": "auto",
+      "effective": "auto",
+      "required": true,
+      "mock_requests": 0,
+      "context_chars": 29,
+      "museum_present": false,
+      "answer": "North Pier reopens on 14 May.",
+      "events": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "engine",
+          "fields": {
+            "name": "BM25"
+          },
+          "priority": "TELEMETRY"
+        },
+        {
+          "step": "filter_context",
+          "fields": {},
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "reference": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "engine",
+          "fields": {
+            "name": "Jev"
+          },
+          "priority": "TELEMETRY"
+        },
+        {
+          "step": "filter_context",
+          "fields": {},
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "passed": true,
+      "same_answer": true,
+      "changes": {}
+    },
+    {
+      "case": "skip",
+      "label": "Filter bypass",
+      "chars": 8000,
+      "requested": "auto",
+      "effective": "none",
+      "required": true,
+      "mock_requests": 0,
+      "context_chars": 8001,
+      "museum_present": true,
+      "answer": "North Pier reopens on 14 May.",
+      "events": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "reference": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "engine",
+          "fields": {
+            "name": "Jev"
+          },
+          "priority": "TELEMETRY"
+        },
+        {
+          "step": "filter_context",
+          "fields": {},
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "passed": false,
+      "same_answer": true,
+      "changes": {
+        "removed": 1
+      }
+    },
+    {
+      "case": "small",
+      "label": "Small input",
+      "chars": 7999,
+      "requested": "auto",
+      "effective": "auto",
+      "required": false,
+      "mock_requests": 0,
+      "context_chars": 8000,
+      "museum_present": true,
+      "answer": "North Pier reopens on 14 May.",
+      "events": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 7999,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "reference": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 7999,
+            "pages": 2,
+            "requested": "auto"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "passed": true,
+      "same_answer": true,
+      "changes": {}
+    },
+    {
+      "case": "none",
+      "label": "Explicit opt-out",
+      "chars": 8000,
+      "requested": "none",
+      "effective": "none",
+      "required": false,
+      "mock_requests": 0,
+      "context_chars": 8001,
+      "museum_present": true,
+      "answer": "North Pier reopens on 14 May.",
+      "events": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "none"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "reference": [
+        {
+          "step": "read_sources",
+          "fields": {
+            "chars": 8000,
+            "pages": 2,
+            "requested": "none"
+          },
+          "priority": "STRUCTURAL"
+        },
+        {
+          "step": "compose",
+          "fields": {
+            "answer": "North Pier reopens on 14 May."
+          },
+          "priority": "STRUCTURAL"
+        }
+      ],
+      "passed": true,
+      "same_answer": true,
+      "changes": {}
+    }
+  ]
+}
+</script>
+<script>
+const byId=id=>document.getElementById(id)
+const rows=JSON.parse(byId("data").textContent).cases
+const why={
+skip:"We deliberately overrode automatic filtering in this test. The writer received 8,001 characters including museum listings, up from 29 with filtering. The gate flagged one missing step.",
+jev:"The real Jev ranking code used simulated scores. It kept the pier bulletin and dropped the museum listings. This is the reference path for large inputs.",
+fallback:"A simulated HTTP 503 interrupted Jev. GPT Researcher switched to local BM25 and kept only the pier bulletin. The policy accepts either ranker.",
+keyless:"Without a Jev key, automatic mode selected BM25 directly. It filtered the two sources without any model calls.",
+small:"These two pages fall one character below the 8,000-character threshold. GPT Researcher can use both directly, so this path needs no ranking step.",
+none:"This request explicitly switched filtering off. Both pages reached the writer, as allowed. Compare this run with the injected bypass."
+}
+const node=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e}
+const badge=r=>node("span",r.passed?"PASS":"BLOCK","pill "+(r.passed?"pass":"block"))
+function track(label,events,required){
+ const el=node("div","","track")
+ const has=events.some(e=>e.step==="filter_context")
+ el.append(node("b",label,""),node("span","Read","node"),node("div","","line"),
+ node("span",has?"Filter":required?"Missing":"Optional","node "+(has?"rank":required?"missing":"omit")),
+ node("div","","line"),node("span","Write","node"))
+ return el
+}
+function show(r){
+ for(const b of document.querySelectorAll("button")) b.setAttribute("aria-pressed",String(b.id===r.case))
+ byId("title").textContent=r.label
+ byId("verdict").replaceChildren(badge(r))
+ byId("reason").textContent=why[r.case]
+ byId("same").textContent=r.same_answer?"Answer matches reference":"Answer differs"
+ byId("answer").textContent=r.answer
+ byId("tracks").replaceChildren(track("Reference",r.reference,r.required),track("Observed",r.events,r.required))
+ byId("size").textContent=r.chars.toLocaleString("en-US")
+ byId("context").textContent=r.context_chars.toLocaleString("en-US")
+ byId("engine").textContent=r.events.find(e=>e.step==="engine")?.fields.name||"None"
+ byId("trace").textContent=JSON.stringify(r,null,2)
+}
+for(const id of ["skip","fallback","jev","keyless","small","none"]){
+ const r=rows.find(c=>c.case===id), button=node("button","","choice")
+ button.id=id;button.append(node("span",r.label,""),badge(r))
+ button.addEventListener("click",()=>show(r))
+ byId("cases").append(button)
+}
+show(rows.find(r=>r.case==="skip"))
+</script>
+</body></html>
