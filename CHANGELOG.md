@@ -8,6 +8,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- The [EvoScientist demo](https://dprovenance.dev/demo/evoscientist/) compares
+  eight rubric scenarios and includes a Python kit for replaying local
+  single-shot grading streams.
+
 - The [GPT Researcher demo](https://dprovenance.dev/demo/gpt-researcher/) compares
   six recorded runs and includes a Python kit to reproduce the difference between
   a valid BM25 fallback and an injected filter bypass.
