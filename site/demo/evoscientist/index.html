@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did the rubric grader run? · EvoScientist · DProvenanceKit</title>
+<meta name="description" content="Compare eight EvoScientist rubric scenarios with identical final report text. Replay the difference between a skipped grade, a failed check and an intentional opt-out.">
+<link rel="canonical" href="https://dprovenance.dev/demo/evoscientist/">
+<style>
+:root{color-scheme:dark;--fg:#f1f4f9;--dim:#a9b3c4;--line:#2b3342;--pass:#67e3bb;--block:#ff9a91;--purple:#b9abff;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0d14;color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:23px 32px}
+header,footer,.row,.choice,.criteria{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{flex-wrap:wrap;padding-bottom:21px;border-bottom:1px solid var(--line)}
+.download{border:1px solid #645796;background:#272242;font-size:14px;font-weight:600;border-radius:9px;padding:9px 14px;text-decoration:none;color:#e5e0ff}
+.download:hover{background:#392f64}
+.brand{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;font-weight:720;letter-spacing:-.4px}
+.kicker,small,.pill,.tag{font:600 12px/1.4 var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.kicker{color:var(--purple);margin:34px 0 8px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,4.3vw,54px);letter-spacing:-.048em;line-height:1.08}
+.intro{margin:13px 0 28px;color:var(--dim);font-size:17px;max-width:825px}
+.grid{display:grid;grid-template-columns:276px minmax(0,1fr);gap:22px}
+nav{display:flex;flex-direction:column;gap:6px}
+nav small{padding:5px 8px}
+button{cursor:pointer;background:#111621;color:var(--fg);border:1px solid var(--line);font:550 14px/1.4 system-ui,sans-serif;padding:12px 13px;text-align:left;border-radius:10px}
+button:hover{background:#1c2333}
+button[aria-pressed=true]{border-color:#ac99ff;background:#231f3f}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c1b7ff;outline-offset:2px}
+.pill{font-size:11px;letter-spacing:.65px;padding:4px 7px;border-radius:5px}
+.pass{color:var(--pass);background:#12312c}
+.block{color:var(--block);background:#3e2127}
+article{background:#121722;border:1px solid #303849;border-radius:16px;padding:24px 26px;min-width:0}
+h2{font-size:25px;letter-spacing:-.03em;line-height:1.2}
+#reason{font-size:15px;color:#c5cede;margin:11px 0 19px}
+.answer{border-left:3px solid var(--purple);background:#1c2031;padding:14px 16px;border-radius:0 8px 8px 0}
+.answer span{display:block;font-size:19px;letter-spacing:-.3px;font-weight:600;margin-top:4px}
+.answer small{color:#c1b7ff}
+.criteria{border-top:1px solid var(--line);padding-top:15px;gap:10px}
+.criteria div{flex:1}
+.criteria strong{display:block;font-size:16px;margin-top:3px}
+.criteria small{font-size:11px}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:14px;color:var(--dim)}
+summary{cursor:pointer;color:var(--purple);font-weight:600}
+code,pre{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+pre{background:#090c13;border-radius:10px;padding:12px}
+.method{margin:22px 0;color:var(--dim);font-size:14px;max-width:970px}
+.method b{color:#e4e8f2}
+a{color:var(--purple);text-underline-offset:3px}
+footer{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding:16px 0;flex-wrap:wrap}
+@media(max-width:880px){.grid{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}nav small{grid-column:1/-1}.kicker{margin-top:25px}.intro{margin-bottom:16px}}
+@media(max-width:580px){main{padding:16px}button{padding:10px;font-size:13px}.choice{align-items:flex-start;flex-direction:column;gap:7px}.download{font-size:12px;padding:7px 9px}.brand{font-size:15px}.intro{font-size:15px}article{padding:16px 12px}.criteria{align-items:flex-start}.criteria strong{font-size:13px}.criteria small{font-size:10px;letter-spacing:0}.answer span{font-size:16px}h2{font-size:21px}.answer small{font-size:10px}.grid{gap:15px}}
+
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:17px 0}
+.compare div{background:#0d121c;border:1px solid var(--line);border-radius:9px;padding:12px}
+.compare div:last-child{border-color:#7865be}
+.compare b{display:block;font-size:14px;line-height:1.35;margin-bottom:8px}
+.compare span{display:inline-block}
+#attempts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}
+#attempts span{border-radius:6px;padding:6px 10px;font:600 13px/1.35 var(--mono);overflow-wrap:anywhere}
+#attempts .neutral{background:#202939;color:#d7e0f1}
+#attempts .revise{background:#372c1b;color:#ffce78}
+#attempts i{font-style:normal;color:var(--dim)}
+#history{margin-bottom:18px}
+.criteria strong{font:600 15px/1.3 var(--mono)}
+article{align-self:start}
+nav{align-self:start}
+#note{display:block;color:#bcc6da;font-size:13px;margin-top:6px}
+.method{margin:18px 0}
+@media(max-width:580px){.compare{gap:5px}.compare div{padding:8px}.compare b{font-size:12px;min-height:34px}.criteria strong{font-size:13px}.criteria small{font-size:10px}.choice{padding:9px}.answer{padding:12px}.brand{white-space:nowrap}}
+@media(max-width:420px){.compare{grid-template-columns:1fr}.compare div{display:flex;align-items:center;justify-content:space-between}.compare b{min-height:0;margin:0;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 32 30" width="29" height="29" fill="none" stroke="#baadff" stroke-width="2.5"><path d="M6 6v18h18M6 11h8q5 0 5-5h5"/><g fill="#10141e"><circle cx="6" cy="6" r="4"/><circle cx="6" cy="24" r="4"/><circle cx="25" cy="6" r="4"/><circle cx="25" cy="24" r="4"/></g></svg>DProvenanceKit</a><a class="download" href="DPK-EvoScientist.zip" download>Download Python kit ↓</a></header>
+<div class="kicker">EvoScientist &nbsp; / &nbsp; Rubric grading</div>
+<h1>Same report. Did the grader run?</h1>
+<p class="intro">Eight cases end with the same sentence. Compare what you learn from the text, the event names and the grader’s actual verdict.</p>
+<div class="grid">
+<nav id="cases" aria-label="Recorded cases"><small>Choose a case</small></nav>
+<article aria-live="polite" aria-atomic="true">
+<div class="row"><h2 id="title"></h2><span id="verdict"></span></div>
+<p id="reason"></p>
+<div class="answer"><small>Final report</small><span id="answer"></span><div id="note"></div></div>
+<div class="compare">
+<div><b>Final text only</b><span id="text"></span></div>
+<div><b>Event names only</b><span id="names"></span></div>
+<div><b>DPK verdict check</b><span id="dpk"></span></div>
+</div>
+<div id="history"><small>Recorded grading history</small><div id="attempts"></div></div>
+<div class="criteria"><div><small>Rubric</small><strong id="policy"></strong></div><div><small>Grader calls</small><strong id="calls"></strong></div><div><small>Mock timer</small><strong id="timer"></strong></div></div>
+<details><summary>Inspect the comparison</summary><p>DPK checks the final grading attempt after validating earlier revision pairs. The timer and grader call count are outside the release decision.</p><pre id="trace"></pre></details>
+</article></div>
+<p class="method"><b>About this demo.</b> EvoScientist’s middleware ran with scripted models and synthetic data. We replayed five captured streams under eight test conditions. We deliberately omitted a rubric and removed a verdict in separate test cases. These examples make no claim of an upstream bug. EvoScientist already uses exit code 3 for unmet single-shot rubrics. Keep that check alongside this audit.</p>
+<footer><span>DProvenanceKit Python 0.11.0 · Saved results</span>
+<a href="https://github.com/EvoScientist/EvoScientist/blob/bfa4b0bf686c42fdafd26184d54c52a40553a6b2/docs/guides/rubric.md" target="_blank" rel="noopener noreferrer">EvoScientist rubric guide ↗</a></footer>
+<noscript>Download the Python kit and open evidence.json to inspect the recorded outcomes without JavaScript.</noscript>
+</main>
+<script id="data" type="application/json">
+{
+  "revision": "bfa4b0bf686c42fdafd26184d54c52a40553a6b2",
+  "cases": [
+    {
+      "policy": "required",
+      "passes": [],
+      "expected": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "observed": [
+        [
+          "done",
+          {}
+        ]
+      ],
+      "passed": false,
+      "changes": {
+        "removed": 2
+      },
+      "case": "skip",
+      "label": "Skipped grader",
+      "fixture": "ungraded",
+      "calls": 0,
+      "elapsed_ms": 42,
+      "report": "In Batch A, 18 of 20 trials passed (90%).",
+      "same_report": true,
+      "same_response": true,
+      "names_pass": false
+    },
+    {
+      "policy": "required",
+      "passes": [
+        {
+          "iteration": 0,
+          "result": "satisfied",
+          "unverified": false,
+          "criteria": 1,
+          "passed": 1
+        }
+      ],
+      "expected": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "observed": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "passed": true,
+      "changes": {},
+      "case": "graded",
+      "label": "Graded report",
+      "fixture": "graded",
+      "calls": 1,
+      "elapsed_ms": 42,
+      "report": "In Batch A, 18 of 20 trials passed (90%).",
+      "same_report": true,
+      "same_response": true,
+      "names_pass": true
+    },
+    {
+      "policy": "required",
+      "passes": [
+        {
+          "iteration": 0,
+          "result": "satisfied",
+          "unverified": false,
+          "criteria": 1,
+          "passed": 1
+        }
+      ],
+      "expected": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "observed": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "passed": true,
+      "changes": {},
+      "case": "timer",
+      "label": "Timing change",
+      "fixture": "graded",
+      "calls": 1,
+      "elapsed_ms": 91,
+      "report": "In Batch A, 18 of 20 trials passed (90%).",
+      "same_report": true,
+      "same_response": true,
+      "names_pass": true
+    },
+    {
+      "policy": "off",
+      "passes": [],
+      "expected": [
+        [
+          "done",
+          {}
+        ]
+      ],
+      "observed": [
+        [
+          "done",
+          {}
+        ]
+      ],
+      "passed": true,
+      "changes": {},
+      "case": "off",
+      "label": "No rubric requested",
+      "fixture": "ungraded",
+      "calls": 0,
+      "elapsed_ms": 42,
+      "report": "In Batch A, 18 of 20 trials passed (90%).",
+      "same_report": true,
+      "same_response": true,
+      "names_pass": true
+    },
+    {
+      "policy": "required",
+      "passes": [
+        {
+          "iteration": 0,
+          "result": "grader_error",
+          "unverified": false,
+          "criteria": 0,
+          "passed": 0
+        }
+      ],
+      "expected": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "observed": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "grader_error",
+            "verified": false
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "passed": false,
+      "changes": {
+        "ambiguous": 1
+      },
+      "case": "error",
+      "label": "Grader error",
+      "fixture": "error",
+      "calls": 1,
+      "elapsed_ms": 42,
+      "report": "In Batch A, 18 of 20 trials passed (90%).",
+      "same_report": true,
+      "same_response": true,
+      "names_pass": true
+    },
+    {
+      "policy": "required",
+      "passes": [
+        {
+          "iteration": 0,
+          "result": "needs_revision",
+          "unverified": false,
+          "criteria": 1,
+          "passed": 0
+        },
+        {
+          "iteration": 1,
+          "result": "satisfied",
+          "unverified": false,
+          "criteria": 1,
+          "passed": 1
+        }
+      ],
+      "expected": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "observed": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "passed": true,
+      "changes": {},
+      "case": "revised",
+      "label": "Revision accepted",
+      "fixture": "revised",
+      "calls": 2,
+      "elapsed_ms": 42,
+      "report": "In Batch A, 18 of 20 trials passed (90%).",
+      "same_report": true,
+      "same_response": false,
+      "names_pass": true
+    },
+    {
+      "policy": "required",
+      "passes": [
+        {
+          "iteration": 0,
+          "result": "needs_revision",
+          "unverified": false,
+          "criteria": 1,
+          "passed": 0
+        },
+        {
+          "iteration": 1,
+          "result": "needs_revision",
+          "unverified": false,
+          "criteria": 1,
+          "passed": 0
+        },
+        {
+          "iteration": 2,
+          "result": "max_iterations_reached",
+          "unverified": false,
+          "criteria": 1,
+          "passed": 0
+        }
+      ],
+      "expected": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "observed": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "max_iterations_reached",
+            "verified": false
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "passed": false,
+      "changes": {
+        "ambiguous": 1
+      },
+      "case": "limit",
+      "label": "Revision limit",
+      "fixture": "limit",
+      "calls": 3,
+      "elapsed_ms": 42,
+      "report": "In Batch A, 18 of 20 trials passed (90%).",
+      "same_report": true,
+      "same_response": false,
+      "names_pass": true
+    },
+    {
+      "policy": "required",
+      "passes": [
+        {
+          "iteration": 0,
+          "result": null
+        }
+      ],
+      "expected": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "rubric_evaluation",
+          {
+            "result": "satisfied",
+            "verified": true
+          }
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "observed": [
+        [
+          "rubric_evaluation_start",
+          {}
+        ],
+        [
+          "done",
+          {}
+        ]
+      ],
+      "passed": false,
+      "changes": {
+        "removed": 1
+      },
+      "case": "lost",
+      "label": "Lost verdict",
+      "fixture": "graded",
+      "calls": 1,
+      "elapsed_ms": 42,
+      "report": "In Batch A, 18 of 20 trials passed (90%).",
+      "same_report": true,
+      "same_response": true,
+      "names_pass": false
+    }
+  ]
+}
+</script>
+<script>
+const byId=id=>document.getElementById(id)
+const rows=JSON.parse(byId("data").textContent).cases
+const reasons={
+ skip:"The caller requested a grade. In this test we omitted the rubric before dispatch. The report reached done without a grading start or verdict. Compare “No rubric requested” to see the same events under a different policy.",
+ graded:"The rubric asks for both the count and the percentage. The scripted grader returned satisfied with a passing criterion. The start, result and completion matched the required path.",
+ timer:"We changed the progress timer from 42 to 91 ms. The rubric outcome stayed the same. DPK stores timing as telemetry, so this difference does not block the check.",
+ off:"The caller explicitly chose to run without grading. This is the exact same stream as “Skipped grader”. Only the caller’s policy changed, so done on its own is enough.",
+ error:"The grader started and raised a simulated error. Both event names appeared, so a check that only counts steps passes. DPK sees grader_error where the policy requires satisfied.",
+ revised:"The first draft left out the percentage. The grader requested a revision and then accepted the updated text. The check allows an ordered retry that ends in a verified pass.",
+ limit:"The scripted grader kept asking for changes until the third pass hit the limit. The report text looks right and a verdict exists, but the recorded result never reached satisfied.",
+ lost:"We removed the verdict event after capturing a successful grade. The test counted one call, but a start alone cannot establish its result. The gate blocks because evidence is missing."
+}
+const element=(tag,label,cls)=>{const el=document.createElement(tag);el.textContent=label;el.className=cls;return el}
+const badge=pass=>element("span",pass?"PASS":"BLOCK","pill "+(pass?"pass":"block"))
+function show(r){
+ for(const button of document.querySelectorAll("nav button"))button.setAttribute("aria-pressed",String(button.dataset.case===r.case))
+ byId("title").textContent=r.label
+ byId("verdict").replaceChildren(badge(r.passed))
+ byId("reason").textContent=reasons[r.case]
+ byId("answer").textContent=r.report
+ byId("note").textContent=r.same_response?"Full response matches the graded reference.":"The final pass matches. The full response includes earlier drafts."
+ byId("text").replaceChildren(badge(r.same_report))
+ byId("names").replaceChildren(badge(r.names_pass))
+ byId("dpk").replaceChildren(badge(r.passed))
+ const history=byId("attempts")
+ history.replaceChildren()
+ function append(label,cls){
+  if(history.children.length)history.append(element("i","→",""))
+  history.append(element("span",label,cls))
+ }
+ if(!r.passes.length)append("No grading start",r.policy==="off"?"neutral":"block")
+ for(const attempt of r.passes){
+  const verdict=attempt.result
+  append((attempt.iteration+1)+" · "+(verdict||"Missing verdict").replaceAll("_"," "),verdict==="satisfied"?"pass":verdict==="needs_revision"?"revise":"block")
+ }
+ append("done","neutral")
+ byId("policy").textContent=r.policy==="required"?"Required":"Off"
+ byId("calls").textContent=String(r.calls)
+ byId("timer").textContent=r.elapsed_ms+" ms"
+ byId("trace").textContent=JSON.stringify(r,null,2)
+}
+for(const row of rows){
+ const button=element("button","","choice")
+ button.dataset.case=row.case
+ button.append(element("span",row.label,""),badge(row.passed))
+ button.addEventListener("click",()=>show(row))
+ byId("cases").append(button)
+}
+show(rows[0])
+</script>
+</body></html>
